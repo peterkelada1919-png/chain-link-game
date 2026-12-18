@@ -506,6 +506,77 @@
       animation: popIn 0.25s ease-out;
     }
 
+    html[dir="rtl"] body {
+      font-family: "Tajawal", "Cairo", "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+    html[dir="rtl"] .guess-input {
+      letter-spacing: 0.02em;
+      text-transform: none;
+    }
+    html[dir="rtl"] .word-row {
+      flex-direction: row-reverse;
+    }
+    html[dir="rtl"] .letter-slot.anchor-letter {
+      letter-spacing: 0;
+    }
+    /* Arabic words must remain whole text runs so joining/shaping is preserved. */
+    html[dir="rtl"] .word-row {
+      direction: rtl;
+      flex-direction: row;
+      justify-content: flex-start;
+    }
+    html[dir="rtl"] .arabic-word,
+    html[dir="rtl"] .arabic-revealed {
+      direction: rtl;
+      unicode-bidi: plaintext;
+      display: inline-flex;
+      width: auto;
+      min-width: 1.2em;
+      white-space: nowrap;
+      font-family: "Tajawal", "Cairo", "Segoe UI", Tahoma, Arial, sans-serif;
+      letter-spacing: 0;
+    }
+    html[dir="ltr"] .word-row {
+      direction: ltr;
+      flex-direction: row;
+    }
+    html[dir="ltr"] .arabic-word,
+    html[dir="ltr"] .arabic-revealed {
+      direction: ltr;
+    }
+    html[dir="rtl"] .board.scroll-row .column.pinned-you {
+      left: auto;
+      right: 0;
+      box-shadow: -10px 0 24px rgba(0, 0, 0, 0.55);
+    }
+    html[dir="rtl"] .online-pill {
+      margin-left: 0;
+      margin-right: 6px;
+    }
+    .lang-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: #0f172a;
+      border: 1px solid rgba(148,163,184,.25);
+      border-radius: 11px;
+      padding: 4px;
+    }
+    .lang-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 8px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: #4f46e5;
+      color: #ffffff;
+    }
     .letter-slot.empty-active {
       border-bottom-color: var(--p-color, #38bdf8);
       background: rgba(255,255,255,0.06);
@@ -1038,8 +1109,8 @@
   <div class="online-overlay" id="online-overlay">
     <div class="online-card">
       <div style="font-size:2rem;margin-bottom:4px;">🔗</div>
-      <h2>Chain Link: NT Verses</h2>
-      <p class="sub">Pick your nickname and player count, then host or join a live room—or play right on one device.</p>
+      <h2 id="lobby-title">Chain Link: NT Verses</h2>
+      <p class="sub" id="lobby-sub">Pick your nickname and player count, then host or join a live room—or play right on one device.</p>
 
       <div id="lobby-setup">
         <div class="lobby-tabs">
@@ -1050,11 +1121,11 @@
         <!-- HOST PANEL -->
         <div id="panel-host">
           <div class="field-group">
-            <label class="field-label" for="host-nickname">Your Nickname</label>
+            <label class="field-label" id="lbl-host-nick" for="host-nickname">Your Nickname</label>
             <input id="host-nickname" type="text" maxlength="16" placeholder="e.g., Alex" autocomplete="off" />
           </div>
           <div class="field-group">
-            <label class="field-label" for="host-player-count">Number of Players</label>
+            <label class="field-label" id="lbl-host-count" for="host-player-count">Number of Players</label>
             <select id="host-player-count">
               <option value="2" selected>2 Players</option>
               <option value="3">3 Players</option>
@@ -1065,6 +1136,13 @@
               <option value="8">8 Players</option>
             </select>
           </div>
+          <div class="field-group">
+            <label class="field-label" id="lbl-host-lang">Game Language</label>
+            <div class="lang-toggle">
+              <button type="button" class="lang-btn active" id="lang-en">English</button>
+              <button type="button" class="lang-btn" id="lang-ar">العربية</button>
+            </div>
+          </div>
           <button type="button" class="primary-btn" id="online-create">Create Online Room</button>
           <button type="button" class="ghost-btn" id="open-local-setup">Play on This Device (Pass &amp; Play)</button>
         </div>
@@ -1072,11 +1150,11 @@
         <!-- JOIN PANEL -->
         <div id="panel-join" hidden>
           <div class="field-group">
-            <label class="field-label" for="join-nickname">Your Nickname</label>
+            <label class="field-label" id="lbl-join-nick" for="join-nickname">Your Nickname</label>
             <input id="join-nickname" type="text" maxlength="16" placeholder="e.g., Jordan" autocomplete="off" />
           </div>
           <div class="field-group">
-            <label class="field-label" for="online-join-code">6-Digit Room Code</label>
+            <label class="field-label" id="lbl-join-code" for="online-join-code">6-Digit Room Code</label>
             <input id="online-join-code" type="text" maxlength="6" placeholder="123456" inputmode="numeric" autocomplete="off" />
           </div>
           <button type="button" class="primary-btn" id="online-join">Join Room</button>
@@ -1085,7 +1163,7 @@
         <!-- LOCAL PASS & PLAY PANEL -->
         <div id="panel-local" hidden>
           <div class="field-group">
-            <label class="field-label" for="local-player-count">Number of Players</label>
+            <label class="field-label" id="lbl-local-count" for="local-player-count">Number of Players</label>
             <select id="local-player-count">
               <option value="2" selected>2 Players</option>
               <option value="3">3 Players</option>
@@ -1095,7 +1173,14 @@
             </select>
           </div>
           <div class="field-group">
-            <label class="field-label">Player Nicknames</label>
+            <label class="field-label" id="lbl-local-lang">Game Language</label>
+            <div class="lang-toggle">
+              <button type="button" class="lang-btn active" id="local-lang-en">English</button>
+              <button type="button" class="lang-btn" id="local-lang-ar">العربية</button>
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label" id="lbl-local-names">Player Nicknames</label>
             <div class="local-names-grid" id="local-names-grid"></div>
           </div>
           <button type="button" class="start-btn" id="btn-start-local">Start Local Game</button>
@@ -1131,7 +1216,7 @@
           </svg>
         </div>
         <div class="brand-text">
-          <div class="brand-title">Chain Link: NT Verses</div>
+          <div class="brand-title" id="brand-title">Chain Link: NT Verses</div>
           <div class="brand-sub" id="round-label">Round 1 • NKJV</div>
         </div>
       </div>
@@ -1209,18 +1294,10 @@
   <div class="modal-backdrop" id="rules-modal">
     <div class="modal-card">
       <div class="modal-head">
-        <h2 class="modal-title">How to Play</h2>
+        <h2 class="modal-title" id="rules-title">How to Play</h2>
         <button type="button" class="modal-close" id="btn-close-rules">✕</button>
       </div>
-      <div class="modal-body">
-        <p>Each column is a <strong>7-word New Testament (NKJV)</strong> verse phrase with its reference shown in gold at the top. Words <strong>1 (top)</strong> and <strong>7 (bottom)</strong> are shown as anchors.</p>
-        <div class="example-box">
-          <div class="example-ref">John 3:16 (NKJV)</div>
-          <div>FOR → <strong>GOD → SO → LOVED → THE → WORLD</strong> → THAT</div>
-        </div>
-        <p><strong>Race Mode:</strong> Each player gets their own verse column. You have <strong>30 seconds</strong> per turn. A <strong>Hint</strong>, <strong>wrong guess</strong>, or <strong>timeout</strong> reveals the next letter and passes the turn to the next player.</p>
-        <p><strong>Co-op Mode:</strong> Everyone works together on two shared verses! Tap either column's next blank word to solve it. Hints, wrong guesses, and timeouts reveal a letter without skipping turns.</p>
-      </div>
+      <div class="modal-body" id="rules-body"></div>
       <button type="button" class="modal-btn" id="btn-rules-ok">Let's Play!</button>
     </div>
   </div>
@@ -1237,7 +1314,12 @@
   </div>
 
   <script>
-    document.addEventListener("DOMContentLoaded", function () {
+    window.addEventListener("error", function (e) {
+      var st = document.getElementById("online-status");
+      if (st) st.textContent = "Error: " + (e.message || "Script error");
+    });
+    (function initChainLink() {
+      function run() {
       // =====================================================================
       // 1. 32 NEW TESTAMENT (NKJV) 7-WORD VERSE PHRASES & COLOR PALETTE
       // =====================================================================
@@ -1286,6 +1368,286 @@
         { color: "#fb923c", bg: "rgba(251,146,60,0.14)", border: "rgba(251,146,60,0.34)", glow: "rgba(251,146,60,0.28)" },
         { color: "#f472b6", bg: "rgba(244,114,182,0.14)", border: "rgba(244,114,182,0.34)", glow: "rgba(244,114,182,0.28)" }
       ];
+
+
+      const CHAIN_POOL_AR = [
+        { ref: "يوحنا ٣:١٦", words: ["لانه", "هكذا", "احب", "الله", "العالم", "حتى", "بذل"] },
+        { ref: "فيلبي ٤:١٣", words: ["استطيع", "كل", "شيء", "في", "المسيح", "الذي", "يقويني"] },
+        { ref: "يوحنا ١٤:٦", words: ["انا", "هو", "الطريق", "والحق", "والحياة", "ليس", "احد"] },
+        { ref: "متى ٥:١٤", words: ["انتم", "نور", "العالم", "لا", "يمكن", "ان", "تخفى"] },
+        { ref: "متى ١١:٢٨", words: ["تعالوا", "الي", "يا", "جميع", "المتعبين", "والثقيلي", "الاحمال"] },
+        { ref: "متى ٢٨:٢٠", words: ["ها", "انا", "معكم", "كل", "الايام", "الى", "انقضاء"] },
+        { ref: "لوقا ١:٣٧", words: ["لانه", "ليس", "شيء", "غير", "ممكن", "لدى", "الله"] },
+        { ref: "يوحنا ١:١", words: ["في", "البدء", "كان", "الكلمة", "والكلمة", "كان", "عند"] },
+        { ref: "يوحنا ٨:٣٢", words: ["وتعرفون", "الحق", "والحق", "يحرركم", "لذلك", "ان", "حرركم"] },
+        { ref: "يوحنا ١٠:١١", words: ["انا", "هو", "الراعي", "الصالح", "والراعي", "الصالح", "يبذل"] },
+        { ref: "يوحنا ١١:٢٥", words: ["انا", "هو", "القيامة", "والحياة", "من", "امن", "بي"] },
+        { ref: "يوحنا ١٥:٥", words: ["انا", "الكرمة", "وانتم", "الاغصان", "الذي", "يثبت", "في"] },
+        { ref: "رومية ٨:٢٨", words: ["كل", "الاشياء", "تعمل", "معا", "للخير", "للذين", "يحبون"] },
+        { ref: "رومية ٨:٣١", words: ["ان", "كان", "الله", "معنا", "فمن", "علينا", "ايضا"] },
+        { ref: "رومية ١٠:٩", words: ["ان", "اعترفت", "بفمك", "بالرب", "يسوع", "وامنت", "بقلبك"] },
+        { ref: "رومية ١٢:١٢", words: ["فرحين", "في", "الرجاء", "صابرين", "في", "الضيق", "مواظبين"] },
+        { ref: "١ كورنثوس ١٣:٤", words: ["المحبة", "تتانى", "وترفق", "المحبة", "لا", "تحسد", "المحبة"] },
+        { ref: "١ كورنثوس ١٣:١٣", words: ["اما", "الان", "فيثبت", "الايمان", "والرجاء", "والمحبة", "هذه"] },
+        { ref: "١ كورنثوس ١٦:١٤", words: ["لتصر", "كل", "اموركم", "في", "محبة", "واطلب", "اليكم"] },
+        { ref: "٢ كورنثوس ٥:٧", words: ["لاننا", "بالايمان", "نسلك", "لا", "بالعيان", "فنثق", "ونسر"] },
+        { ref: "غلاطية ٥:٢٢", words: ["واما", "ثمر", "الروح", "فهو", "محبة", "فرح", "سلام"] },
+        { ref: "افسس ٢:٨", words: ["لانكم", "بالنعمة", "مخلصون", "بالايمان", "وذلك", "ليس", "منكم"] },
+        { ref: "افسس ٤:٣٢", words: ["وكونوا", "لطفاء", "بعضكم", "نحو", "بعض", "شفوقين", "متسامحين"] },
+        { ref: "فيلبي ٤:٤", words: ["افرحوا", "في", "الرب", "كل", "حين", "واقول", "ايضا"] },
+        { ref: "فيلبي ٤:٦", words: ["لا", "تهتموا", "بشيء", "بل", "في", "كل", "شيء"] },
+        { ref: "كولوسي ٣:٢٣", words: ["وكل", "ما", "فعلتم", "فاعملوا", "من", "القلب", "كما"] },
+        { ref: "١ تسالونيكي ٥:١٦", words: ["افرحوا", "كل", "حين", "صلوا", "بلا", "انقطاع", "اشكروا"] },
+        { ref: "٢ تيموثاوس ١:٧", words: ["لان", "الله", "لم", "يعطنا", "روح", "الفشل", "بل"] },
+        { ref: "عبرانيين ١١:١", words: ["واما", "الايمان", "فهو", "الثقة", "بما", "يرجى", "والايقان"] },
+        { ref: "عبرانيين ١٣:٨", words: ["يسوع", "المسيح", "هو", "هو", "امسا", "واليوم", "والى"] },
+        { ref: "يعقوب ١:٥", words: ["وانما", "ان", "كان", "احدكم", "تعوزه", "حكمة", "فليطلب"] },
+        { ref: "١ بطرس ٥:٧", words: ["ملقين", "كل", "همكم", "عليه", "لانه", "هو", "يعتني"] }
+      ];
+
+      const I18N = {
+        en: {
+          dir: "ltr",
+          title: "Chain Link: NT Verses",
+          translation: "NKJV",
+          round: "Round",
+          lobbySub: "Pick your nickname and player count, then host or join a live room—or play right on one device.",
+          tabHost: "Host Game",
+          tabJoin: "Join Game",
+          yourNick: "Your Nickname",
+          numPlayers: "Number of Players",
+          gameLang: "Game Language",
+          createRoom: "Create Online Room",
+          playLocal: "Play on This Device (Pass & Play)",
+          roomCodeLabel: "6-Digit Room Code",
+          joinRoom: "Join Room",
+          playerNicks: "Player Nicknames",
+          startLocal: "Start Local Game",
+          backLobby: "← Back to Online Lobby",
+          leaveRoom: "Leave Room",
+          howToPlayBtn: "? How to Play / Rules",
+          rulesBtnShort: "? Rules",
+          newGame: "↻ New Game",
+          race: "Race",
+          coop: "Co-op",
+          racingSub: function (n) { return n + " players racing"; },
+          coopSub: function (n) { return "Teamwork Mode (" + n + " players)"; },
+          wins: "wins",
+          you: " (You)",
+          versePrefix: "Verse ",
+          hintBtn: "Hint",
+          goBtn: "Go",
+          typeWord: "TYPE WORD...",
+          waitingFor: function (n) { return "Waiting for " + n + "..."; },
+          finished: "Finished",
+          roundComplete: "Round complete! Tap New Game.",
+          allSolved: "All solved!",
+          coopPill: "Co-op",
+          turnPill: function (n) { return n + "'s Turn"; },
+          seenLabel: function (s, total) { return "Seen: " + s + " / " + total + " verses"; },
+          resetHistory: "Reset Seen History",
+          rulesTitle: "How to Play",
+          rulesOk: "Let's Play!",
+          rulesHtml:
+            '<p>Each column is a <strong>7-word New Testament (NKJV)</strong> verse phrase with its reference shown in gold at the top. Words <strong>1 (top)</strong> and <strong>7 (bottom)</strong> are shown as anchors.</p>' +
+            '<div class="example-box"><div class="example-ref">John 3:16 (NKJV)</div><div>FOR → <strong>GOD → SO → LOVED → THE → WORLD</strong> → THAT</div></div>' +
+            '<p><strong>Race Mode:</strong> Each player gets their own verse column. You have <strong>30 seconds</strong> per turn. A <strong>Hint</strong>, <strong>wrong guess</strong>, or <strong>timeout</strong> reveals the next letter and passes the turn to the next player.</p>' +
+            '<p><strong>Co-op Mode:</strong> Everyone works together on two shared verses! Tap either column\'s next blank word to solve it. Hints, wrong guesses, and timeouts reveal a letter without skipping turns.</p>',
+          newGameArrow: "New Game →",
+          viewBoard: "View Completed Board",
+          teamVictory: "Team Victory!",
+          teamVictorySub: "Everyone solved both verses together!",
+          playerWins: function (n) { return n + " Wins!"; },
+          completedVerse: function (ref) { return "Completed " + ref + "!"; },
+          freshRound: function (r, n) { return "Round " + r + ": Fresh NKJV verses! " + n + " goes first."; },
+          typeFirst: "Type a word first!",
+          correctWord: function (w) { return 'Nice! "' + w + '" is correct!'; },
+          wrongRevealed: function (w) { return 'Wrong! Revealed "' + w + '"'; },
+          timeoutRevealed: function (w) { return 'Time’s up! Revealed "' + w + '"'; },
+          hintRevealed: function (w) { return 'Hint revealed "' + w + '"'; },
+          turnSkipped: function (n) { return " — turn skipped to " + n + "."; },
+          hintUsed: function (w) { return 'Hint used ("' + w + '")!'; },
+          notYourTurn: function (n) { return "It's " + n + "'s turn in Race Mode!"; },
+          historyCleared: "Seen verse history cleared! Starting fresh.",
+          roomCodeHeader: function (c, e) { return "Room Code • " + c + " / " + e + " Joined"; },
+          hostRole: "Host",
+          youRole: "You",
+          joinedRole: "Joined",
+          startGameN: function (n) { return "Start Game (" + n + " Players)"; },
+          startNow: function (c, e) { return "Start Now (" + c + "/" + e + " Joined)"; },
+          creatingRoom: "Creating room...",
+          shareCode: function (code) { return "Share code " + code + " with the other players."; },
+          allJoined: "All players joined! Tap Start Game when ready.",
+          connecting: function (code) { return "Connecting to room " + code + "..."; },
+          joinedWaiting: function (nick) { return "Joined as " + nick + "! Waiting for host to start..."; },
+          enterCode: "Please enter the 6-digit room code.",
+          disconnected: function (n) { return n + " disconnected."; },
+          disconnectedHost: "Disconnected from host.",
+          playerFallback: function (i) { return "Player " + i; }
+        },
+        ar: {
+          dir: "rtl",
+          title: "سلسلة الآيات: العهد الجديد",
+          translation: "فاندايك",
+          round: "جولة",
+          lobbySub: "اختر اسمك وعدد اللاعبين، ثم أنشئ غرفة أو انضم إلى غرفة — أو العب على جهاز واحد.",
+          tabHost: "استضافة لعبة",
+          tabJoin: "الانضمام للعبة",
+          yourNick: "اسمك المستعار",
+          numPlayers: "عدد اللاعبين",
+          gameLang: "لغة اللعبة",
+          createRoom: "إنشاء غرفة أونلاين",
+          playLocal: "العب على هذا الجهاز",
+          roomCodeLabel: "رمز الغرفة (٦ أرقام)",
+          joinRoom: "انضم إلى الغرفة",
+          playerNicks: "أسماء اللاعبين",
+          startLocal: "ابدأ اللعبة المحلية",
+          backLobby: "العودة إلى القائمة ←",
+          leaveRoom: "مغادرة الغرفة",
+          howToPlayBtn: "؟ كيف تلعب / القواعد",
+          rulesBtnShort: "؟ القواعد",
+          newGame: "↻ لعبة جديدة",
+          race: "سباق",
+          coop: "تعاون",
+          racingSub: function (n) { return n + " لاعبين في السباق"; },
+          coopSub: function (n) { return "وضع التعاون (" + n + " لاعبين)"; },
+          wins: "فوز",
+          you: " (أنت)",
+          versePrefix: "آية ",
+          hintBtn: "تلميح",
+          goBtn: "إرسال",
+          typeWord: "اكتب الكلمة...",
+          waitingFor: function (n) { return "في انتظار " + n + "..."; },
+          finished: "انتهت",
+          roundComplete: "انتهت الجولة! اضغط لعبة جديدة.",
+          allSolved: "تم حل الكل!",
+          coopPill: "تعاون",
+          turnPill: function (n) { return "دور " + n; },
+          seenLabel: function (s, total) { return "شوهدت: " + s + " / " + total + " آية"; },
+          resetHistory: "مسح سجل الآيات",
+          rulesTitle: "كيف تلعب",
+          rulesOk: "هيا نلعب!",
+          rulesHtml:
+            '<p>كل عمود هو آية من <strong>٧ كلمات من العهد الجديد (ترجمة فاندايك)</strong> مع الشاهد باللون الذهبي في الأعلى. الكلمة <strong>الأولى</strong> و<strong>الأخيرة</strong> ظاهرتان كمرجع.</p>' +
+            '<div class="example-box"><div class="example-ref">يوحنا ٣:١٦</div><div>لانه ← <strong>هكذا ← احب ← الله ← العالم ← حتى</strong> ← بذل</div></div>' +
+            '<p><strong>وضع السباق:</strong> يحصل كل لاعب على عمود آية خاص به ولديه <strong>٣٠ ثانية</strong> في دوره. استخدام <strong>تلميح</strong> أو <strong>إجابة خاطئة</strong> أو <strong>انتهاء الوقت</strong> يكشف الحرف التالي وينقل الدور للاعب التالي.</p>' +
+            '<p><strong>وضع التعاون:</strong> يعمل الجميع معاً لحل آيتين مشتركتين! لا يتم تخطي الدور عند التلميح أو الخطأ.</p>',
+          newGameArrow: "لعبة جديدة ←",
+          viewBoard: "عرض اللوحة المكتملة",
+          teamVictory: "فوز جماعي!",
+          teamVictorySub: "الجميع حلوا الآيتين معاً!",
+          playerWins: function (n) { return "فاز " + n + "!"; },
+          completedVerse: function (ref) { return "أكمل " + ref + "!"; },
+          freshRound: function (r, n) { return "جولة " + r + ": آيات جديدة! يبدأ " + n + "."; },
+          typeFirst: "اكتب كلمة أولاً!",
+          correctWord: function (w) { return 'رائع! "' + w + '" إجابة صحيحة!'; },
+          wrongRevealed: function (w) { return 'خطأ! تم كشف "' + w + '"'; },
+          timeoutRevealed: function (w) { return 'انتهى الوقت! تم كشف "' + w + '"'; },
+          hintRevealed: function (w) { return 'تلميح: تم كشف "' + w + '"'; },
+          turnSkipped: function (n) { return " — انتقل الدور إلى " + n + "."; },
+          hintUsed: function (w) { return 'تم استخدام تلميح ("' + w + '")!'; },
+          notYourTurn: function (n) { return "إنه دور " + n + " في وضع السباق!"; },
+          historyCleared: "تم مسح سجل الآيات! بداية جديدة.",
+          roomCodeHeader: function (c, e) { return "رمز الغرفة • " + c + " / " + e + " انضموا"; },
+          hostRole: "المضيف",
+          youRole: "أنت",
+          joinedRole: "منضم",
+          startGameN: function (n) { return "ابدأ اللعبة (" + n + " لاعبين)"; },
+          startNow: function (c, e) { return "ابدأ الآن (" + c + "/" + e + " انضموا)"; },
+          creatingRoom: "جاري إنشاء الغرفة...",
+          shareCode: function (code) { return "شارك الرمز " + code + " مع باقي اللاعبين."; },
+          allJoined: "انضم جميع اللاعبين! اضغط ابدأ اللعبة.",
+          connecting: function (code) { return "جاري الاتصال بالغرفة " + code + "..."; },
+          joinedWaiting: function (nick) { return "انضممت باسم " + nick + "! في انتظار المضيف..."; },
+          enterCode: "يرجى إدخال رمز الغرفة المكون من ٦ أرقام.",
+          disconnected: function (n) { return "انقطع اتصال " + n + "."; },
+          disconnectedHost: "انقطع الاتصال بالمضيف.",
+          playerFallback: function (i) { return "لاعب " + i; }
+        }
+      };
+
+      function T() {
+        return I18N[state.lang === "ar" ? "ar" : "en"];
+      }
+
+      function getPool() {
+        return state.lang === "ar" ? CHAIN_POOL_AR : CHAIN_POOL;
+      }
+
+      function normalizeArabicWord(w) {
+        return (w || "")
+          .trim()
+          .replace(/[ً-ٰٟ]/g, "") // strip tashkeel
+          .replace(/[إأآا]/g, "ا")
+          .replace(/ى/g, "ي")
+          .replace(/ة/g, "ه")
+          .replace(/\s+/g, "");
+      }
+
+      function normalizeGuess(raw) {
+        if (state.lang === "ar") {
+          return normalizeArabicWord(raw).replace(/[^؀-ۿ]/g, "");
+        }
+        return (raw || "").trim().toUpperCase().replace(/[^A-Z]/g, "");
+      }
+
+      function applyLanguage() {
+        const t = T();
+        document.documentElement.lang = state.lang;
+        document.documentElement.dir = t.dir;
+
+        const setText = function (id, txt) {
+          const el = document.getElementById(id);
+          if (el) el.textContent = txt;
+        };
+
+        setText("lobby-title", t.title);
+        setText("lobby-sub", t.lobbySub);
+        setText("tab-host", t.tabHost);
+        setText("tab-join", t.tabJoin);
+        setText("lbl-host-nick", t.yourNick);
+        setText("lbl-host-count", t.numPlayers);
+        setText("lbl-host-lang", t.gameLang);
+        setText("lbl-join-nick", t.yourNick);
+        setText("lbl-join-code", t.roomCodeLabel);
+        setText("lbl-local-count", t.numPlayers);
+        setText("lbl-local-lang", t.gameLang);
+        setText("lbl-local-names", t.playerNicks);
+        setText("online-create", t.createRoom);
+        setText("open-local-setup", t.playLocal);
+        setText("online-join", t.joinRoom);
+        setText("btn-start-local", t.startLocal);
+        setText("btn-back-lobby", t.backLobby);
+        setText("btn-leave-lobby", t.leaveRoom);
+        setText("btn-lobby-rules", t.howToPlayBtn);
+
+        setText("brand-title", t.title);
+        setText("btn-rules", t.rulesBtnShort);
+        setText("btn-new-game", t.newGame);
+        setText("mode-race", t.race);
+        setText("mode-coop", t.coop);
+        setText("btn-hint", t.hintBtn);
+        setText("btn-go", t.goBtn);
+        setText("btn-reset-history", t.resetHistory);
+
+        setText("rules-title", t.rulesTitle);
+        setText("btn-rules-ok", t.rulesOk);
+        const rulesBody = document.getElementById("rules-body");
+        if (rulesBody) rulesBody.innerHTML = t.rulesHtml;
+
+        setText("btn-win-next", t.newGameArrow);
+        setText("btn-win-close", t.viewBoard);
+
+        // Sync toggle active buttons
+        ["lang-en", "local-lang-en"].forEach(function (id) {
+          const b = document.getElementById(id);
+          if (b) b.classList.toggle("active", state.lang === "en");
+        });
+        ["lang-ar", "local-lang-ar"].forEach(function (id) {
+          const b = document.getElementById(id);
+          if (b) b.classList.toggle("active", state.lang === "ar");
+        });
+      }
 
       const STORAGE_KEY_SEEN = "chainlink_nkjv_seen_mp_v1";
       const STORAGE_KEY_ROUND = "chainlink_nkjv_round_mp_v1";
@@ -1358,6 +1720,7 @@
       // =====================================================================
       const state = {
         started: false,
+        lang: "en",
         roundNumber: 0,
         mode: "race", // "race" | "coop"
         players: [
@@ -1427,7 +1790,7 @@
           const parsed = JSON.parse(raw);
           if (!Array.isArray(parsed)) return [];
           return parsed.filter(function (n) {
-            return Number.isInteger(n) && n >= 0 && n < CHAIN_POOL.length;
+            return Number.isInteger(n) && n >= 0 && n < getPool().length;
           });
         } catch (e) {
           return [];
@@ -1454,13 +1817,13 @@
       function pickFreshVerses(count) {
         let seen = loadSeen();
         let unseen = [];
-        for (let i = 0; i < CHAIN_POOL.length; i++) {
+        for (let i = 0; i < getPool().length; i++) {
           if (seen.indexOf(i) === -1) unseen.push(i);
         }
         if (unseen.length < count) {
           seen = [];
           unseen = [];
-          for (let i = 0; i < CHAIN_POOL.length; i++) unseen.push(i);
+          for (let i = 0; i < getPool().length; i++) unseen.push(i);
         }
         const picked = shuffle(unseen).slice(0, count);
         seen.push.apply(seen, picked);
@@ -1553,8 +1916,8 @@
         const numCols = colCountForMode();
         const picked = pickFreshVerses(numCols);
 
-        state.currentChains = picked.map(function (i) { return CHAIN_POOL[i].words.slice(); });
-        state.currentRefs = picked.map(function (i) { return CHAIN_POOL[i].ref; });
+        state.currentChains = picked.map(function (i) { return getPool()[i].words.slice(); });
+        state.currentRefs = picked.map(function (i) { return getPool()[i].ref; });
         state.roundNumber += 1;
         saveRound(state.roundNumber);
 
@@ -1585,18 +1948,18 @@
 
       function render() {
         const liveBadge = online.connected ? '<span class="online-pill">LIVE</span>' : "";
-        els.roundLabel.innerHTML = "Round " + state.roundNumber + " • NKJV" + liveBadge;
-        els.poolStatus.textContent = "Seen: " + loadSeen().length + " / " + CHAIN_POOL.length + " verses";
+        els.roundLabel.innerHTML = T().round + " " + state.roundNumber + " • " + T().translation + liveBadge;
+        els.poolStatus.textContent = T().seenLabel(loadSeen().length, getPool().length);
 
         // Mode toggle
         if (state.mode === "race") {
           els.modeRace.className = "mode-btn active-race";
           els.modeCoop.className = "mode-btn";
-          els.modeSub.textContent = state.players.length + " players racing";
+          els.modeSub.textContent = T().racingSub(state.players.length);
         } else {
           els.modeRace.className = "mode-btn";
           els.modeCoop.className = "mode-btn active-coop";
-          els.modeSub.textContent = "Teamwork Mode (" + state.players.length + " players)";
+          els.modeSub.textContent = T().coopSub(state.players.length);
         }
 
         // Dynamic Scoreboard
@@ -1609,17 +1972,19 @@
           card.style.setProperty("--p-color", col.color);
           card.style.setProperty("--p-glow", col.glow);
 
-          const isYou = online.connected && online.playerIndex === idx ? " (You)" : "";
+          const isYou = online.connected && online.playerIndex === idx ? T().you : "";
           card.innerHTML =
             '<div class="score-name"><span class="dot"></span>' + escapeHtml(pl.name + isYou) + '</div>' +
-            '<div class="score-num-wrap"><span class="score-num">' + (state.scores[idx] || 0) + '</span><span class="score-label">wins</span></div>';
+            '<div class="score-num-wrap"><span class="score-num">' + (state.scores[idx] || 0) + '</span><span class="score-label">' + T().wins + '</span></div>';
           els.scoreboard.appendChild(card);
         });
 
         // Dynamic Board
         const numCols = state.currentChains.length;
-        const myCol = state.mode === "race"
-          ? (online.connected && !online.isLocal ? online.playerIndex : 0)
+        // Only pin a column for a remote online player. In local pass-and-play,
+        // keep every player's column in its natural order so the active turn can move.
+        const myCol = state.mode === "race" && online.connected && !online.isLocal
+          ? online.playerIndex
           : -1;
 
         let colOrder = [];
@@ -1629,6 +1994,8 @@
         }
 
         els.board.className = state.mode === "race" ? "board scroll-row" : "board two-cols";
+        // Keep board/column reading order synchronized with the selected language.
+        els.board.style.direction = state.lang === "ar" ? "rtl" : "ltr";
         els.board.innerHTML = "";
 
         colOrder.forEach(function (c) {
@@ -1637,7 +2004,7 @@
           const shouldAnim = online.animatedRoundKey !== roundKey;
           const colEl = document.createElement("div");
           const isActiveCol = !state.roundOver && state.activeCol === c;
-          const isPinned = state.mode === "race" && c === myCol;
+          const isPinned = state.mode === "race" && online.connected && !online.isLocal && c === myCol;
           colEl.className = "column" + (shouldAnim ? " enter-anim" : "") + (isActiveCol ? " active-col" : "") + (isPinned ? " pinned-you" : "");
           colEl.style.setProperty("--p-color", colStyle.color);
           colEl.style.setProperty("--p-bg", colStyle.bg);
@@ -1648,7 +2015,7 @@
           const nextRow = getNextUnsolvedRow(c);
           const solvedCount = state.solved[c] ? state.solved[c].filter(Boolean).length : 0;
           const youSuffix = online.connected && !online.isLocal && state.mode === "race" && c === online.playerIndex ? " (You)" : "";
-          const colLabel = state.mode === "coop" ? "Verse " + String.fromCharCode(65 + c) : playerName(c) + youSuffix;
+          const colLabel = state.mode === "coop" ? T().versePrefix + String.fromCharCode(65 + c) : playerName(c) + youSuffix;
 
           const header = document.createElement("div");
           header.className = "col-header";
@@ -1699,20 +2066,49 @@
               rowBtn.disabled = true;
             }
 
-            for (let i = 0; i < word.length; i++) {
-              const slot = document.createElement("span");
-              slot.className = "letter-slot";
-              if (isAnchor) {
-                slot.classList.add("anchor-letter");
-                slot.textContent = word[i];
-              } else if (i < revCount) {
-                slot.textContent = word[i];
-                slot.classList.add(state.hinted[c][r][i] ? "hinted" : "revealed");
-              } else {
-                slot.textContent = "";
-                if (isTarget) slot.classList.add("empty-active");
+            if (state.lang === "ar" && isAnchor) {
+              // Arabic anchors are complete words: keep each word in one text
+              // node so the browser can apply proper contextual letter joining.
+              const wordEl = document.createElement("span");
+              wordEl.className = "letter-slot anchor-letter arabic-word";
+              wordEl.dir = "rtl";
+              wordEl.lang = "ar";
+              wordEl.textContent = word;
+              rowBtn.appendChild(wordEl);
+            } else if (state.lang === "ar") {
+              // Keep revealed Arabic letters together for correct glyph shaping.
+              // Only create the joined Arabic text run when at least one
+              // letter has been revealed; an empty run otherwise looks like
+              // an extra guess slot before the real blanks.
+              if (revCount > 0) {
+                const revealedEl = document.createElement("span");
+                revealedEl.className = "letter-slot arabic-revealed";
+                revealedEl.dir = "rtl";
+                revealedEl.lang = "ar";
+                revealedEl.textContent = word.slice(0, revCount);
+                rowBtn.appendChild(revealedEl);
               }
-              rowBtn.appendChild(slot);
+              for (let i = revCount; i < word.length; i++) {
+                const slot = document.createElement("span");
+                slot.className = "letter-slot" + (isTarget ? " empty-active" : "");
+                rowBtn.appendChild(slot);
+              }
+            } else {
+              for (let i = 0; i < word.length; i++) {
+                const slot = document.createElement("span");
+                slot.className = "letter-slot";
+                if (isAnchor) {
+                  slot.classList.add("anchor-letter");
+                  slot.textContent = word[i];
+                } else if (i < revCount) {
+                  slot.textContent = word[i];
+                  slot.classList.add(state.hinted[c][r][i] ? "hinted" : "revealed");
+                } else {
+                  slot.textContent = "";
+                  if (isTarget) slot.classList.add("empty-active");
+                }
+                rowBtn.appendChild(slot);
+              }
             }
             listEl.appendChild(rowBtn);
           });
@@ -1737,7 +2133,7 @@
           els.activePrompt.textContent = word
             ? prevWord + " → " + "_".repeat(word.length) + " (" + word.length + ")"
             : "All solved!";
-          els.turnPill.textContent = state.mode === "coop" ? "Co-op" : playerName(state.activePlayer) + "'s Turn";
+          els.turnPill.textContent = state.mode === "coop" ? T().coopPill : T().turnPill(playerName(state.activePlayer));
         }
       }
 
@@ -1758,14 +2154,14 @@
           els.modeCoop.disabled = false;
           els.btnNewGame.disabled = false;
           els.btnResetHistory.disabled = false;
-          els.guessInput.placeholder = "TYPE WORD...";
+          els.guessInput.placeholder = T().typeWord;
           return;
         }
         const canAct = state.mode === "coop" || state.activePlayer === online.playerIndex;
         els.guessInput.disabled = state.roundOver || !canAct;
         els.btnGo.disabled = state.roundOver || !canAct;
         els.btnHint.disabled = state.roundOver || !canAct;
-        els.guessInput.placeholder = canAct ? "TYPE WORD..." : "Waiting for " + playerName(state.activePlayer) + "...";
+        els.guessInput.placeholder = canAct ? T().typeWord : T().waitingFor(playerName(state.activePlayer));
         els.modeRace.disabled = !online.host;
         els.modeCoop.disabled = !online.host;
         els.btnNewGame.disabled = !online.host;
@@ -1836,7 +2232,7 @@
           const nextName = playerName(state.activePlayer);
           const prefix =
             reason === "wrong" ? 'Wrong! Revealed "' + (wordDone ? target : letter) + '"' :
-            reason === "timeout" ? 'Time\'s up! Revealed "' + (wordDone ? target : letter) + '"' :
+            reason === "timeout" ? 'Time’s up! Revealed "' + (wordDone ? target : letter) + '"' :
             'Hint revealed "' + (wordDone ? target : letter) + '"';
           setFeedback(prefix + " — turn skipped to " + nextName + ".", reason === "hint" ? "hint" : "error");
         } else {
@@ -1846,7 +2242,7 @@
           }
           const prefix =
             reason === "wrong" ? 'Wrong! Revealed "' + (wordDone ? target : letter) + '".' :
-            reason === "timeout" ? 'Time\'s up! Revealed "' + (wordDone ? target : letter) + '".' :
+            reason === "timeout" ? 'Time’s up! Revealed "' + (wordDone ? target : letter) + '".' :
             'Hint used ("' + (wordDone ? target : letter) + '")!';
           setFeedback(prefix, reason === "hint" ? "hint" : "error");
         }
@@ -1868,7 +2264,7 @@
           return;
         }
 
-        const guess = els.guessInput.value.trim().toUpperCase().replace(/[^A-Z]/g, "");
+        const guess = normalizeGuess(els.guessInput.value);
         if (!guess) {
           setFeedback("Type a word first!", "");
           focusInput();
@@ -1880,7 +2276,7 @@
         if (row === -1) return;
 
         const target = state.currentChains[col][row];
-        if (guess === target) {
+        if (guess === normalizeGuess(target)) {
           state.revealed[col][row] = target.length;
           state.solved[col][row] = true;
           els.guessInput.value = "";
@@ -2073,6 +2469,7 @@
         return {
           type: "lobby",
           roomCode: online.roomCode,
+          lang: state.lang,
           expectedPlayers: online.expectedPlayers,
           players: state.players
         };
@@ -2083,6 +2480,7 @@
           type: "state",
           state: {
             started: state.started,
+            lang: state.lang,
             roundNumber: state.roundNumber,
             mode: state.mode,
             players: state.players,
@@ -2128,7 +2526,9 @@
       function applyGuestState(msg) {
         if (online.host || !msg.state) return;
         const inc = msg.state;
+        const prevLang = state.lang;
         Object.keys(inc).forEach(function (k) { state[k] = inc[k]; });
+        if (state.lang !== prevLang) applyLanguage();
         if (state.started) {
           els.onlineOverlay.style.display = "none";
         }
@@ -2362,7 +2762,7 @@
               state.scores.push(0);
               online.conns[conn.peer] = { conn: conn, playerIndex: newIndex };
 
-              conn.send({ type: "joined", playerIndex: newIndex, roomCode: online.roomCode, expectedPlayers: online.expectedPlayers, players: state.players });
+              conn.send({ type: "joined", playerIndex: newIndex, roomCode: online.roomCode, lang: state.lang, expectedPlayers: online.expectedPlayers, players: state.players });
               renderWaitingRoom();
               broadcast(lobbySnapshot());
               notifyPlayerJoined(nick, state.players.length, online.expectedPlayers);
@@ -2450,6 +2850,8 @@
               online.connected = true;
               online.playerIndex = msg.playerIndex;
               online.roomCode = msg.roomCode;
+              state.lang = msg.lang || "en";
+              applyLanguage();
               online.expectedPlayers = msg.expectedPlayers;
               state.players = msg.players;
               renderWaitingRoom();
@@ -2457,6 +2859,7 @@
               return;
             }
             if (msg.type === "lobby") {
+              if (msg.lang && msg.lang !== state.lang) { state.lang = msg.lang; applyLanguage(); }
               online.expectedPlayers = msg.expectedPlayers;
               state.players = msg.players;
               renderWaitingRoom();
@@ -2562,7 +2965,123 @@
       resizeCanvas();
       state.roundNumber = loadRound();
       renderLocalInputs();
-    });
+
+      function setGameLanguage(lang) {
+        state.lang = lang === "ar" ? "ar" : "en";
+        applyLanguage();
+        renderLocalInputs();
+        // Re-render an active board so direction and word shaping update immediately.
+        if (state.started && state.currentChains && state.currentChains.length) render();
+      }
+      ["lang-en", "local-lang-en"].forEach(function (id) {
+        const b = document.getElementById(id);
+        if (b) b.addEventListener("click", function () { setGameLanguage("en"); });
+      });
+      ["lang-ar", "local-lang-ar"].forEach(function (id) {
+        const b = document.getElementById(id);
+        if (b) b.addEventListener("click", function () { setGameLanguage("ar"); });
+      });
+      applyLanguage();
+      window.__chainLinkBound = true;
+      }
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", run);
+      } else {
+        run();
+      }
+    })();
+  </script>
+  <script>
+    (function () {
+      var overlay = document.getElementById("online-overlay");
+      if (!overlay) return;
+      overlay.addEventListener("click", function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest("button") : null;
+        if (!btn || !btn.id) return;
+        var id = btn.id;
+        var tabHost = document.getElementById("tab-host");
+        var tabJoin = document.getElementById("tab-join");
+        var panelHost = document.getElementById("panel-host");
+        var panelJoin = document.getElementById("panel-join");
+        var panelLocal = document.getElementById("panel-local");
+        var rulesModal = document.getElementById("rules-modal");
+
+        if (id === "tab-host" && tabHost && tabJoin && panelHost && panelJoin) {
+          tabHost.classList.add("active");
+          tabJoin.classList.remove("active");
+          panelHost.hidden = false;
+          panelJoin.hidden = true;
+          if (panelLocal) panelLocal.hidden = true;
+        } else if (id === "tab-join" && tabHost && tabJoin && panelHost && panelJoin) {
+          tabJoin.classList.add("active");
+          tabHost.classList.remove("active");
+          panelJoin.hidden = false;
+          panelHost.hidden = true;
+          if (panelLocal) panelLocal.hidden = true;
+        } else if (id === "open-local-setup" && panelHost && panelJoin && panelLocal) {
+          panelHost.hidden = true;
+          panelJoin.hidden = true;
+          panelLocal.hidden = false;
+        } else if (id === "btn-back-lobby" && panelHost && panelJoin && panelLocal && tabHost && tabJoin) {
+          panelLocal.hidden = true;
+          panelHost.hidden = false;
+          tabHost.classList.add("active");
+          tabJoin.classList.remove("active");
+        } else if (id === "btn-lobby-rules" && rulesModal) {
+          rulesModal.classList.add("open");
+        } else if (id === "lang-en" || id === "local-lang-en") {
+          document.documentElement.lang = "en";
+          document.documentElement.dir = "ltr";
+          ["lang-en", "local-lang-en"].forEach(function (x) { var el = document.getElementById(x); if (el) el.classList.add("active"); });
+          ["lang-ar", "local-lang-ar"].forEach(function (x) { var el = document.getElementById(x); if (el) el.classList.remove("active"); });
+        } else if (id === "lang-ar" || id === "local-lang-ar") {
+          document.documentElement.lang = "ar";
+          document.documentElement.dir = "rtl";
+          ["lang-ar", "local-lang-ar"].forEach(function (x) { var el = document.getElementById(x); if (el) el.classList.add("active"); });
+          ["lang-en", "local-lang-en"].forEach(function (x) { var el = document.getElementById(x); if (el) el.classList.remove("active"); });
+        } else if (id === "btn-start-local" && !window.__chainLinkBound) {
+          var grid = document.getElementById("local-names-grid");
+          var inputs = grid ? grid.querySelectorAll("input") : [];
+          var names = [];
+          inputs.forEach(function (inp, i) {
+            names.push((inp.value || "").trim().slice(0, 16) || ("Player " + (i + 1)));
+          });
+          if (!names.length) names = ["Player 1", "Player 2"];
+          overlay.style.display = "none";
+          var fb = document.getElementById("feedback-bar");
+          if (fb) fb.textContent = "Local game started: " + names.join(" vs ");
+          var sb = document.getElementById("scoreboard");
+          if (sb) {
+            sb.innerHTML = names.map(function (n, idx) {
+              return '<div class="score-card"><div class="score-name"><span class="dot"></span>' + n + '</div><div class="score-num-wrap"><span class="score-num">0</span><span class="score-label">wins</span></div></div>';
+            }).join("");
+          }
+        } else if (id === "online-create" && !window.__chainLinkBound) {
+          var st = document.getElementById("online-status");
+          if (typeof Peer === "undefined") {
+            if (st) st.textContent = "Could not load PeerJS connection service. Check internet and refresh.";
+            return;
+          }
+          var code = String(Math.floor(100000 + Math.random() * 900000));
+          var waiting = document.getElementById("lobby-waiting");
+          var setup = document.getElementById("lobby-setup");
+          var codeEl = document.getElementById("online-code");
+          if (setup) setup.hidden = true;
+          if (waiting) waiting.hidden = false;
+          if (codeEl) codeEl.textContent = code;
+          if (st) st.textContent = "Share code " + code + " with the other players.";
+          try {
+            var peer = new Peer("chainlink-" + code);
+            window.__chainLinkFallbackPeer = peer;
+            peer.on("error", function () {
+              if (st) st.textContent = "Connection error. Refresh and try again.";
+            });
+          } catch (err) {
+            if (st) st.textContent = "Unable to initialize room: " + (err && err.message ? err.message : err);
+          }
+        }
+      });
+    })();
   </script>
 </body>
 </html>
