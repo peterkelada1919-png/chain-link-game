@@ -1102,6 +1102,14 @@
     @keyframes pulseUrgent { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.06); opacity: 0.78; } }
     @keyframes modalIn { from { opacity: 0; transform: translateY(18px) scale(.94); } to { opacity: 1; transform: translateY(0) scale(1); } }
     @keyframes trophyDance { 0%,100% { transform: rotate(-5deg) translateY(0); } 50% { transform: rotate(5deg) translateY(-7px); } }
+  
+    .solo-lives{margin:10px auto 14px;padding:10px 16px;max-width:420px;border:1px solid rgba(251,113,133,.35);border-radius:16px;background:linear-gradient(135deg,rgba(127,29,29,.22),rgba(30,41,59,.78));display:flex;align-items:center;justify-content:center;gap:12px;color:#f8fafc;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+    .solo-lives[hidden]{display:none}
+    .solo-lives .life-icons{display:flex;gap:7px;font-size:1.35rem;letter-spacing:2px}
+    .solo-lives .life-heart{filter:drop-shadow(0 0 5px rgba(251,113,133,.35));transition:transform .2s,opacity .2s}
+    .solo-lives .life-heart.used{opacity:.22;filter:grayscale(1);transform:scale(.82)}
+    .solo-lives .life-count{font-size:.82rem;color:#cbd5e1}
+    .solo-gameover .modal-card{border:1px solid rgba(251,113,133,.65);box-shadow:0 0 40px rgba(244,63,94,.22)}
   </style>
 </head>
 <body>
@@ -1165,6 +1173,7 @@
           <div class="field-group">
             <label class="field-label" id="lbl-local-count" for="local-player-count">Number of Players</label>
             <select id="local-player-count">
+              <option value="1">1 Player (Solo)</option>
               <option value="2" selected>2 Players</option>
               <option value="3">3 Players</option>
               <option value="4">4 Players</option>
@@ -1238,6 +1247,7 @@
 
     <!-- Dynamic Scoreboard -->
     <section class="scoreboard" id="scoreboard"></section>
+    <div class="solo-lives" id="solo-lives" hidden aria-live="polite"></div>
 
     <!-- Dynamic Verse Board -->
     <main class="board" id="board"></main>
@@ -1430,7 +1440,7 @@
           newGame: "↻ New Game",
           race: "Race",
           coop: "Co-op",
-          racingSub: function (n) { return n + " players racing"; },
+          racingSub: function (n) { return n === 1 ? "Solo Challenge" : n + " players racing"; },
           coopSub: function (n) { return "Teamwork Mode (" + n + " players)"; },
           wins: "wins",
           you: " (You)",
@@ -1451,7 +1461,7 @@
           rulesHtml:
             '<p>Each column is a <strong>7-word New Testament (NKJV)</strong> verse phrase with its reference shown in gold at the top. Words <strong>1 (top)</strong> and <strong>7 (bottom)</strong> are shown as anchors.</p>' +
             '<div class="example-box"><div class="example-ref">John 3:16 (NKJV)</div><div>FOR → <strong>GOD → SO → LOVED → THE → WORLD</strong> → THAT</div></div>' +
-            '<p><strong>Race Mode:</strong> Each player gets their own verse column. You have <strong>30 seconds</strong> per turn. A <strong>Hint</strong>, <strong>wrong guess</strong>, or <strong>timeout</strong> reveals the next letter and passes the turn to the next player.</p>' +
+            '<p><strong>Race Mode:</strong> Each player gets their own verse column. You have <strong>30 seconds</strong> per turn. A <strong>Hint</strong>, <strong>wrong guess</strong>, or <strong>timeout</strong> reveals the next letter and passes the turn to the next player. With one player, Race Mode becomes a solo challenge.</p>' +
             '<p><strong>Co-op Mode:</strong> Everyone works together on two shared verses! Tap either column\'s next blank word to solve it. Hints, wrong guesses, and timeouts reveal a letter without skipping turns.</p>',
           newGameArrow: "New Game →",
           viewBoard: "View Completed Board",
@@ -1509,7 +1519,7 @@
           newGame: "↻ لعبة جديدة",
           race: "سباق",
           coop: "تعاون",
-          racingSub: function (n) { return n + " لاعبين في السباق"; },
+          racingSub: function (n) { return n === 1 ? "تحدي فردي" : n + " لاعبين في السباق"; },
           coopSub: function (n) { return "وضع التعاون (" + n + " لاعبين)"; },
           wins: "فوز",
           you: " (أنت)",
@@ -1689,6 +1699,7 @@
         btnRules: document.getElementById("btn-rules"),
         btnNewGame: document.getElementById("btn-new-game"),
         scoreboard: document.getElementById("scoreboard"),
+        soloLives: document.getElementById("solo-lives"),
         board: document.getElementById("board"),
         modeRace: document.getElementById("mode-race"),
         modeCoop: document.getElementById("mode-coop"),
@@ -1736,6 +1747,7 @@
         hinted: [],
         solved: [],
         roundOver: false,
+        soloMistakes: 0,
         winnerIndex: -1,
         timeLeft: TURN_DURATION,
         timerId: null
@@ -1912,6 +1924,7 @@
 
       function startNewGame() {
         stopTimer();
+        els.winModal.classList.remove("solo-gameover");
         state.started = true;
         const numCols = colCountForMode();
         const picked = pickFreshVerses(numCols);
@@ -1922,6 +1935,7 @@
         saveRound(state.roundNumber);
 
         state.roundOver = false;
+        state.soloMistakes = 0;
         state.winnerIndex = -1;
         state.activePlayer = 0;
         state.activeCol = 0;
@@ -1978,6 +1992,19 @@
             '<div class="score-num-wrap"><span class="score-num">' + (state.scores[idx] || 0) + '</span><span class="score-label">' + T().wins + '</span></div>';
           els.scoreboard.appendChild(card);
         });
+
+        // Solo mode has three mistake chances shared by wrong guesses, hints, and timeouts.
+        const isSolo = !online.connected && state.players.length === 1 && state.mode === "race";
+        if (els.soloLives) {
+          els.soloLives.hidden = !isSolo;
+          if (isSolo) {
+            const remaining = Math.max(0, 3 - state.soloMistakes);
+            const label = state.lang === "ar" ? "المحاولات المتبقية" : "CHANCES LEFT";
+            els.soloLives.innerHTML = '<span>' + label + '</span><span class="life-icons" aria-label="' + remaining + ' of 3 chances remaining">' +
+              [0,1,2].map(function(i){ return '<span class="life-heart' + (i < state.soloMistakes ? ' used' : '') + '">❤️</span>'; }).join("") +
+              '</span><span class="life-count">' + remaining + '/3</span>';
+          }
+        }
 
         // Dynamic Board
         const numCols = state.currentChains.length;
@@ -2190,6 +2217,26 @@
         const row = getNextUnsolvedRow(col);
         if (row === -1) return;
 
+        const isSolo = !online.connected && state.players.length === 1 && state.mode === "race";
+        if (isSolo) {
+          state.soloMistakes = Math.min(3, (state.soloMistakes || 0) + 1);
+          if (state.soloMistakes >= 3) {
+            stopTimer();
+            state.roundOver = true;
+            render();
+            updateTimerUI();
+            setFeedback(state.lang === "ar" ? "انتهت اللعبة! استُنفدت المحاولات الثلاث." : "GAME OVER! You used all 3 chances.", "error");
+            els.winModal.classList.add("solo-gameover");
+            openWinModal(
+              state.lang === "ar" ? "انتهت اللعبة!" : "Game Over!",
+              state.lang === "ar" ? "استخدمت 3 محاولات. حاول مرة أخرى!" : "Three mistakes used. Ready for another try?",
+              "💔"
+            );
+            return;
+          }
+          render();
+        }
+
         const target = state.currentChains[col][row];
         const idx = state.revealed[col][row];
         if (idx >= target.length) return;
@@ -2352,7 +2399,7 @@
       }
 
       function closeWinModal() {
-        els.winModal.classList.remove("open");
+        els.winModal.classList.remove("open", "solo-gameover");
       }
 
       let particles = [];
