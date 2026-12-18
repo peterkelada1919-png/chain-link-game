@@ -927,7 +927,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 50;
+      z-index: 10050;
       background: rgba(2, 6, 23, 0.82);
       display: none;
       align-items: center;
@@ -1112,6 +1112,7 @@
         <button type="button" class="ghost-btn" id="btn-leave-lobby">Leave Room</button>
       </div>
 
+      <button type="button" class="ghost-btn" id="btn-lobby-rules">? How to Play / Rules</button>
       <div class="online-status" id="online-status"></div>
     </div>
   </div>
@@ -2456,6 +2457,12 @@
         publishState();
       });
 
+      const btnLobbyRules = document.getElementById("btn-lobby-rules");
+      if (btnLobbyRules) {
+        btnLobbyRules.addEventListener("click", function () {
+          els.rulesModal.classList.add("open");
+        });
+      }
       els.btnRules.addEventListener("click", function () {
         els.rulesModal.classList.add("open");
       });
