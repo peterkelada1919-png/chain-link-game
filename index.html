@@ -362,7 +362,9 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      animation: riseIn .5s cubic-bezier(.2,.8,.2,1) both;
+    }
+    .column.enter-anim {
+      animation: riseIn .4s cubic-bezier(.2,.8,.2,1) both;
     }
 
     .column.active-col {
@@ -1385,7 +1387,9 @@
         roomCode: "",
         conns: {}, // host: peerId -> { conn, playerIndex }
         hostConn: null, // guest: conn to host
-        lastRoundOver: false
+        lastRoundOver: false,
+        lastBoardSig: "",
+        animatedRoundKey: ""
       };
 
       function pColor(idx) {
@@ -1628,10 +1632,12 @@
 
         colOrder.forEach(function (c) {
           const colStyle = pColor(c);
+          const roundKey = state.roundNumber + ":" + state.mode + ":" + numCols;
+          const shouldAnim = online.animatedRoundKey !== roundKey;
           const colEl = document.createElement("div");
           const isActiveCol = !state.roundOver && state.activeCol === c;
           const isPinned = state.mode === "race" && c === myCol;
-          colEl.className = "column" + (isActiveCol ? " active-col" : "") + (isPinned ? " pinned-you" : "");
+          colEl.className = "column" + (shouldAnim ? " enter-anim" : "") + (isActiveCol ? " active-col" : "") + (isPinned ? " pinned-you" : "");
           colEl.style.setProperty("--p-color", colStyle.color);
           colEl.style.setProperty("--p-bg", colStyle.bg);
           colEl.style.setProperty("--p-border", colStyle.border);
@@ -1713,6 +1719,8 @@
           colEl.appendChild(listEl);
           els.board.appendChild(colEl);
         });
+
+        online.animatedRoundKey = state.roundNumber + ":" + state.mode + ":" + numCols;
 
         // Dock styling
         const activeTheme = state.mode === "coop" ? { color: "#34d399" } : pColor(state.activePlayer);
@@ -2123,9 +2131,25 @@
         if (state.started) {
           els.onlineOverlay.style.display = "none";
         }
+        const boardSig = JSON.stringify({
+          r: inc.roundNumber,
+          m: inc.mode,
+          p: inc.players,
+          ap: inc.activePlayer,
+          ac: inc.activeCol,
+          sc: inc.scores,
+          rev: inc.revealed,
+          h: inc.hinted,
+          sol: inc.solved,
+          ro: inc.roundOver,
+          fb: msg.feedback
+        });
         setFeedback(msg.feedback || "Connected!", (msg.feedbackClass || "").replace("feedback", "").trim());
         stopTimer();
-        render();
+        if (boardSig !== online.lastBoardSig) {
+          online.lastBoardSig = boardSig;
+          render();
+        }
         state.timeLeft = inc.timeLeft;
         updateTimerUI();
 
