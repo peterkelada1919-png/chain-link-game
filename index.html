@@ -3,20 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Chain Link: NT Verses (NKJV) — Peter &amp; Christine</title>
+  <title>Chain Link: NT Verses (NKJV) — Multiplayer</title>
   <style>
     :root {
       --bg-top: #0b1120;
       --bg-mid: #131c31;
       --bg-bot: #0b1120;
-      --card-bg: rgba(15, 23, 42, 0.88);
-      --card-border: rgba(71, 85, 105, 0.55);
-      --p1: #38bdf8;
-      --p1-dark: #0284c7;
-      --p1-bg: rgba(14, 165, 233, 0.14);
-      --p2: #fb7185;
-      --p2-dark: #e11d48;
-      --p2-bg: rgba(244, 63, 94, 0.14);
+      --card-bg: rgba(15, 23, 42, 0.76);
+      --card-border: rgba(148, 163, 184, 0.22);
       --gold: #fbbf24;
       --gold-bg: rgba(245, 158, 11, 0.14);
       --gold-border: rgba(251, 191, 36, 0.42);
@@ -24,6 +18,7 @@
       --emerald-bg: rgba(16, 185, 129, 0.16);
       --text: #f8fafc;
       --muted: #94a3b8;
+      --active-color: #38bdf8;
     }
 
     * {
@@ -41,23 +36,51 @@
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background: linear-gradient(160deg, var(--bg-top) 0%, var(--bg-mid) 50%, var(--bg-bot) 100%);
       color: var(--text);
       display: flex;
       flex-direction: column;
       min-height: 100dvh;
+      position: relative;
+      isolation: isolate;
+      background:
+        radial-gradient(ellipse at 12% 4%, rgba(37,99,235,.24), transparent 38%),
+        radial-gradient(ellipse at 92% 22%, rgba(219,39,119,.17), transparent 34%),
+        linear-gradient(145deg, #070b18 0%, #111b35 48%, #090f20 100%);
+      background-size: 140% 140%;
+      animation: ambientShift 18s ease-in-out infinite alternate;
     }
 
-    /* Layout Wrapper */
+    body::before, body::after {
+      content: "";
+      position: fixed;
+      z-index: -1;
+      width: min(65vw, 520px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      filter: blur(75px);
+      opacity: .16;
+      pointer-events: none;
+      animation: floatGlow 13s ease-in-out infinite alternate;
+    }
+    body::before { background: #2563eb; top: -22%; left: -24%; }
+    body::after { background: #db2777; right: -28%; bottom: -24%; animation-delay: -6s; }
+
     .app {
       width: 100%;
-      max-width: 720px;
+      max-width: 960px;
       margin: 0 auto;
       padding: 10px 10px 18px;
       display: flex;
       flex-direction: column;
       gap: 10px;
       flex: 1;
+      position: relative;
+    }
+
+    .header, .score-card, .column, .dock, .feedback, .online-card, .modal-card {
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 14px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.045);
     }
 
     /* Header */
@@ -66,11 +89,11 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
+      background: linear-gradient(120deg, rgba(30,41,59,.88), rgba(15,23,42,.76));
+      border: 1px solid rgba(148,163,184,.28);
       border-radius: 16px;
       padding: 8px 12px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      animation: slideDown .65s cubic-bezier(.2,.8,.2,1) both;
     }
 
     .brand {
@@ -90,11 +113,10 @@
       justify-content: center;
       flex-shrink: 0;
       box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+      animation: iconFloat 4s ease-in-out infinite;
     }
 
-    .brand-text {
-      min-width: 0;
-    }
+    .brand-text { min-width: 0; }
 
     .brand-title {
       font-size: 0.98rem;
@@ -104,6 +126,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      text-shadow: 0 0 22px rgba(125,211,252,.2);
     }
 
     .brand-sub {
@@ -135,103 +158,26 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      transition: transform 0.08s ease, background-color 0.15s ease;
+      transition: transform 0.12s ease, filter 0.2s ease;
     }
 
-    .btn-small:active {
-      transform: translateY(1px) scale(0.98);
-    }
-
+    .btn-small:active:not(:disabled) { transform: translateY(1px) scale(0.97); }
+    .btn-small:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-small.primary {
       color: #7dd3fc;
       border-color: rgba(56, 189, 248, 0.35);
     }
 
-    /* Scoreboard & Mode Row */
-    .scoreboard {
-      display: grid;
-      grid-template-columns: 1fr 1.15fr 1fr;
-      gap: 8px;
-      align-items: stretch;
-    }
-
-    .score-card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 14px;
-      padding: 8px 6px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.2s ease;
-    }
-
-    .score-card.p1.active {
-      border-color: var(--p1);
-      background: rgba(14, 165, 233, 0.2);
-      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
-    }
-
-    .score-card.p2.active {
-      border-color: var(--p2);
-      background: rgba(244, 63, 94, 0.2);
-      box-shadow: 0 0 0 2px rgba(251, 113, 133, 0.25);
-    }
-
-    .score-name {
+    /* Controls / Mode Row */
+    .mode-bar {
       display: flex;
       align-items: center;
-      gap: 5px;
-      font-size: 0.7rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-
-    .score-name.p1 { color: var(--p1); }
-    .score-name.p2 { color: var(--p2); }
-
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .dot.p1 { background: var(--p1); }
-    .dot.p2 { background: var(--p2); }
-
-    .score-num-wrap {
-      display: flex;
-      align-items: baseline;
-      gap: 4px;
-      margin-top: 2px;
-    }
-
-    .score-num {
-      font-size: 1.3rem;
-      font-weight: 900;
-      line-height: 1;
-      color: #ffffff;
-    }
-
-    .score-label {
-      font-size: 0.65rem;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .mode-center {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     .mode-toggle {
-      width: 100%;
       display: grid;
       grid-template-columns: 1fr 1fr;
       background: rgba(15, 23, 42, 0.95);
@@ -239,6 +185,8 @@
       border-radius: 11px;
       padding: 3px;
       gap: 3px;
+      min-width: 150px;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,.25);
     }
 
     .mode-btn {
@@ -250,18 +198,18 @@
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      padding: 6px 4px;
+      padding: 6px 10px;
       border-radius: 8px;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all 0.2s ease;
     }
 
+    .mode-btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .mode-btn.active-race {
       background: #4f46e5;
       color: #ffffff;
       box-shadow: 0 2px 8px rgba(79, 70, 229, 0.45);
     }
-
     .mode-btn.active-coop {
       background: #059669;
       color: #ffffff;
@@ -269,38 +217,115 @@
     }
 
     .mode-sub {
-      font-size: 0.65rem;
+      font-size: 0.72rem;
       font-weight: 700;
       color: #cbd5e1;
-      text-align: center;
     }
 
-    /* Two-Column Verses Board */
+    /* Dynamic Scoreboard */
+    .scoreboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+      gap: 7px;
+      align-items: stretch;
+    }
+
+    .score-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(148,163,184,.24);
+      border-radius: 14px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease, background .25s ease;
+    }
+
+    .score-card.active {
+      transform: translateY(-2px) scale(1.02);
+      border-color: var(--p-color, #38bdf8);
+      background: rgba(30, 41, 59, 0.9);
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.08), 0 0 20px var(--p-glow, rgba(56,189,248,0.28));
+    }
+
+    .score-name {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--p-color, #38bdf8);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--p-color, #38bdf8);
+    }
+
+    .score-num-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      margin-top: 2px;
+    }
+
+    .score-num {
+      font-size: 1.2rem;
+      font-weight: 900;
+      line-height: 1;
+      color: #ffffff;
+    }
+
+    .score-label {
+      font-size: 0.62rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    /* Dynamic Board */
     .board {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
       gap: 8px;
       align-items: start;
       flex: 1;
     }
 
+    @media (max-width: 480px) {
+      .board.two-cols {
+        grid-template-columns: 1fr 1fr;
+      }
+      .board.many-cols {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
     .column {
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid var(--card-border);
+      background: linear-gradient(155deg, rgba(30,41,59,.82), rgba(10,17,34,.8));
+      border: 1px solid var(--p-border, rgba(148,163,184,0.28));
       border-radius: 16px;
       padding: 8px;
       display: flex;
       flex-direction: column;
       gap: 6px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+      animation: riseIn .5s cubic-bezier(.2,.8,.2,1) both;
     }
 
-    .column.col-p1 {
-      border-color: rgba(56, 189, 248, 0.32);
-    }
-
-    .column.col-p2 {
-      border-color: rgba(251, 113, 133, 0.32);
+    .column.active-col {
+      border-color: var(--p-color, #38bdf8);
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.08), 0 0 22px var(--p-glow, rgba(56,189,248,0.22));
     }
 
     .col-header {
@@ -326,15 +351,16 @@
       font-size: 0.72rem;
       font-weight: 900;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
+      color: var(--p-color, #38bdf8);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-
-    .col-player.p1 { color: var(--p1); }
-    .col-player.p2 { color: var(--p2); }
 
     .ref-badge {
       display: inline-block;
-      font-size: 0.65rem;
+      font-size: 0.62rem;
       font-weight: 800;
       color: var(--gold);
       background: var(--gold-bg);
@@ -348,7 +374,7 @@
     }
 
     .col-progress {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 800;
       color: var(--muted);
       flex-shrink: 0;
@@ -358,66 +384,58 @@
     .chain-list {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
 
     /* Word Row */
     .word-row {
       appearance: none;
       width: 100%;
-      min-height: 40px;
-      border-radius: 11px;
-      border: 1px solid rgba(71, 85, 105, 0.6);
-      background: rgba(30, 41, 59, 0.55);
-      padding: 6px 4px;
+      min-height: 38px;
+      border-radius: 10px;
+      border: 1px solid rgba(148,163,184,.22);
+      background: linear-gradient(145deg, rgba(51,65,85,.56), rgba(15,23,42,.68));
+      padding: 5px 4px;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-wrap: wrap;
       gap: 2px;
       cursor: default;
-      transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+      transition: transform .18s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease;
     }
 
-    .word-row.interactive {
-      cursor: pointer;
-    }
+    .word-row.interactive { cursor: pointer; }
+    .word-row.interactive:active { transform: scale(.97); }
 
     .word-row.anchor {
       background: rgba(30, 41, 59, 0.96);
       border-color: rgba(251, 191, 36, 0.35);
     }
 
-    .word-row.active-p1 {
-      border-color: var(--p1);
-      background: var(--p1-bg);
-      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25), 0 6px 14px rgba(0, 0, 0, 0.35);
-    }
-
-    .word-row.active-p2 {
-      border-color: var(--p2);
-      background: var(--p2-bg);
-      box-shadow: 0 0 0 2px rgba(251, 113, 133, 0.25), 0 6px 14px rgba(0, 0, 0, 0.35);
+    .word-row.active-target {
+      border-color: var(--p-color, #38bdf8);
+      background: var(--p-bg, rgba(14,165,233,0.14));
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.08), 0 6px 14px rgba(0,0,0,0.3);
     }
 
     .word-row.solved {
       background: var(--emerald-bg);
       border-color: rgba(52, 211, 153, 0.45);
+      animation: solvedFlash .45s ease both;
     }
 
-    .word-row.locked {
-      opacity: 0.72;
-    }
+    .word-row.locked { opacity: 0.72; }
 
     /* Letter Slots */
     .letter-slot {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: clamp(11px, 3.6vw, 20px);
-      height: clamp(20px, 5.2vw, 26px);
+      width: clamp(10px, 3vw, 18px);
+      height: clamp(19px, 4.8vw, 24px);
       border-bottom: 2.5px solid #94a3b8;
-      font-size: clamp(0.7rem, 3vw, 0.98rem);
+      font-size: clamp(0.66rem, 2.7vw, 0.92rem);
       font-weight: 900;
       line-height: 1;
       text-transform: uppercase;
@@ -441,18 +459,12 @@
     .letter-slot.hinted {
       border-bottom-color: var(--gold);
       color: #fde68a;
-      animation: popIn 0.26s ease-out;
+      animation: popIn 0.25s ease-out;
     }
 
-    .letter-slot.empty-p1 {
-      border-bottom-color: var(--p1);
-      background: rgba(56, 189, 248, 0.12);
-      border-radius: 3px 3px 0 0;
-    }
-
-    .letter-slot.empty-p2 {
-      border-bottom-color: var(--p2);
-      background: rgba(251, 113, 133, 0.12);
+    .letter-slot.empty-active {
+      border-bottom-color: var(--p-color, #38bdf8);
+      background: rgba(255,255,255,0.06);
       border-radius: 3px 3px 0 0;
     }
 
@@ -467,10 +479,9 @@
       border-radius: 12px;
       font-size: 0.78rem;
       font-weight: 700;
-      border: 1px solid var(--card-border);
+      border: 1px solid rgba(148,163,184,.24);
       background: rgba(30, 41, 59, 0.78);
       color: #e2e8f0;
-      transition: all 0.2s ease;
     }
 
     .feedback.success {
@@ -478,13 +489,11 @@
       border-color: rgba(52, 211, 153, 0.55);
       color: #a7f3d0;
     }
-
     .feedback.error {
       background: rgba(136, 19, 55, 0.75);
       border-color: rgba(251, 113, 133, 0.55);
       color: #fecdd3;
     }
-
     .feedback.hint {
       background: rgba(120, 53, 15, 0.7);
       border-color: rgba(251, 191, 36, 0.55);
@@ -496,11 +505,11 @@
       position: sticky;
       bottom: 8px;
       z-index: 20;
-      background: rgba(15, 23, 42, 0.96);
-      border: 1px solid rgba(100, 116, 139, 0.7);
+      background: linear-gradient(145deg, rgba(30,41,59,.96), rgba(10,16,31,.96));
+      border: 1px solid rgba(148,163,184,.32);
       border-radius: 16px;
       padding: 10px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 18px 42px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.07);
     }
 
     .dock-top {
@@ -516,15 +525,12 @@
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: var(--p1);
+      color: var(--active-color);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       min-width: 0;
     }
-
-    .prompt-text.p2 { color: var(--p2); }
-    .prompt-text.coop { color: var(--emerald); }
 
     .dock-badges {
       display: flex;
@@ -545,7 +551,6 @@
       background: #1e293b;
       border: 1px solid rgba(148, 163, 184, 0.45);
       color: #e2e8f0;
-      transition: all 0.2s ease;
     }
 
     .timer-badge.warn {
@@ -566,27 +571,19 @@
       font-weight: 800;
       padding: 3px 9px;
       border-radius: 999px;
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      background: rgba(56, 189, 248, 0.16);
-      color: #bae6fd;
-    }
-
-    .turn-pill.p2 {
-      border-color: rgba(251, 113, 133, 0.4);
-      background: rgba(251, 113, 133, 0.16);
-      color: #fecdd3;
-    }
-
-    .turn-pill.coop {
-      border-color: rgba(52, 211, 153, 0.4);
-      background: rgba(52, 211, 153, 0.16);
-      color: #a7f3d0;
+      border: 1px solid var(--active-color);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      max-width: 140px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .progress-track {
       width: 100%;
-      height: 6px;
-      background: #1e293b;
+      height: 7px;
+      background: rgba(2,6,23,.72);
       border-radius: 999px;
       overflow: hidden;
       margin-bottom: 8px;
@@ -596,12 +593,9 @@
       height: 100%;
       width: 100%;
       border-radius: 999px;
-      background: var(--p1);
+      background: var(--active-color);
       transition: width 1s linear, background-color 0.25s ease;
     }
-
-    .progress-fill.p2 { background: var(--p2); }
-    .progress-fill.coop { background: var(--emerald); }
     .progress-fill.warn { background: var(--gold); }
     .progress-fill.urgent { background: #f43f5e; }
 
@@ -614,8 +608,8 @@
     .guess-input {
       flex: 1;
       min-width: 0;
-      background: #1e293b;
-      border: 2px solid #475569;
+      background: rgba(15,23,42,.9);
+      border: 2px solid rgba(148,163,184,.38);
       border-radius: 12px;
       padding: 11px 12px;
       font-size: 1rem;
@@ -624,28 +618,11 @@
       text-transform: uppercase;
       color: #ffffff;
       outline: none;
-      transition: border-color 0.15s ease;
     }
 
-    .guess-input:focus {
-      border-color: var(--p1);
-    }
-
-    .guess-input.p2-focus:focus {
-      border-color: var(--p2);
-    }
-
-    .guess-input::placeholder {
-      color: #64748b;
-      letter-spacing: 0.06em;
-    }
-
-    .guess-input:disabled,
-    .btn-hint:disabled,
-    .btn-go:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
+    .guess-input:focus { border-color: var(--active-color); }
+    .guess-input::placeholder { color: #64748b; letter-spacing: 0.04em; font-size: 0.85rem; }
+    .guess-input:disabled, .btn-hint:disabled, .btn-go:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .btn-hint {
       appearance: none;
@@ -659,8 +636,6 @@
       border-radius: 12px;
       cursor: pointer;
       flex-shrink: 0;
-      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35);
-      transition: transform 0.08s ease;
     }
 
     .btn-go {
@@ -675,16 +650,8 @@
       border-radius: 12px;
       cursor: pointer;
       flex-shrink: 0;
-      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.4);
-      transition: transform 0.08s ease;
     }
 
-    .btn-hint:active:not(:disabled),
-    .btn-go:active:not(:disabled) {
-      transform: translateY(2px);
-    }
-
-    /* Footer */
     .footer {
       display: flex;
       align-items: center;
@@ -706,6 +673,212 @@
       cursor: pointer;
     }
 
+    /* Lobby Overlay */
+    .online-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background:
+        radial-gradient(ellipse at 20% 10%, rgba(37,99,235,.25), transparent 45%),
+        radial-gradient(ellipse at 90% 85%, rgba(219,39,119,.2), transparent 42%),
+        linear-gradient(145deg,#070b18,#111b35 55%,#090f20);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .online-card {
+      width: min(100%, 440px);
+      background: linear-gradient(145deg, rgba(30,41,59,.96), rgba(10,16,31,.96));
+      border: 1px solid rgba(148,163,184,.3);
+      border-radius: 22px;
+      padding: 22px 20px;
+      text-align: center;
+      animation: modalIn .45s cubic-bezier(.18,.9,.25,1.2) both;
+      margin: auto;
+    }
+
+    .online-card h2 {
+      font-size: 1.4rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .online-card p.sub {
+      color: #cbd5e1;
+      font-size: 0.85rem;
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .lobby-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: #0f172a;
+      border: 1px solid rgba(148,163,184,.25);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 14px;
+    }
+
+    .lobby-tab {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 9px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .lobby-tab.active {
+      background: #0284c7;
+      color: #ffffff;
+    }
+
+    .field-group {
+      text-align: left;
+      margin-bottom: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+
+    .online-card input,
+    .online-card select {
+      width: 100%;
+      padding: 12px 13px;
+      border-radius: 11px;
+      border: 1px solid #64748b;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 0.98rem;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .online-card input:focus,
+    .online-card select:focus {
+      border-color: #38bdf8;
+    }
+
+    .online-card button.primary-btn {
+      width: 100%;
+      padding: 13px;
+      margin-top: 6px;
+      border: 0;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0ea5e9, #4f46e5);
+      color: white;
+      font-weight: 900;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .online-card button.start-btn {
+      width: 100%;
+      padding: 13px;
+      margin-top: 10px;
+      border: 0;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #0d9488);
+      color: white;
+      font-weight: 900;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .online-card button.start-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .online-card button.ghost-btn {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border: 1px solid rgba(148,163,184,.3);
+      border-radius: 11px;
+      background: rgba(30,41,59,.6);
+      color: #cbd5e1;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .online-room {
+      font-size: 2rem;
+      letter-spacing: .2em;
+      font-weight: 900;
+      color: #7dd3fc;
+      padding: 6px 0;
+      text-shadow: 0 0 24px rgba(125,211,252,.45);
+    }
+
+    .player-lobby-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 10px 0;
+      text-align: left;
+    }
+
+    .player-lobby-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: rgba(15,23,42,.85);
+      border: 1px solid rgba(148,163,184,.22);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .player-lobby-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .online-status {
+      font-size: 0.82rem;
+      color: #fbbf24;
+      min-height: 22px;
+      margin-top: 10px;
+      line-height: 1.4;
+    }
+
+    .online-pill {
+      font-size: .65rem;
+      color: #a7f3d0;
+      border: 1px solid #34d39966;
+      border-radius: 20px;
+      padding: 2px 7px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    /* Local nickname inputs */
+    .local-names-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
     /* Modals */
     .modal-backdrop {
       position: fixed;
@@ -717,24 +890,18 @@
       justify-content: center;
       padding: 16px;
     }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal-card {
       width: 100%;
       max-width: 400px;
-      background: #0f172a;
-      border: 1px solid #475569;
+      background: linear-gradient(145deg, rgba(30,41,59,.98), rgba(10,16,31,.98));
+      border: 1px solid rgba(148,163,184,.3);
       border-radius: 22px;
       padding: 20px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      animation: modalIn .32s cubic-bezier(.18,.9,.25,1.2) both;
     }
-
-    .modal-card.center {
-      text-align: center;
-    }
+    .modal-card.center { text-align: center; }
 
     .modal-head {
       display: flex;
@@ -742,13 +909,7 @@
       justify-content: space-between;
       margin-bottom: 12px;
     }
-
-    .modal-title {
-      font-size: 1.2rem;
-      font-weight: 900;
-      color: #ffffff;
-    }
-
+    .modal-title { font-size: 1.2rem; font-weight: 900; color: #ffffff; }
     .modal-close {
       appearance: none;
       border: none;
@@ -760,7 +921,6 @@
       font-weight: 800;
       cursor: pointer;
     }
-
     .modal-body {
       font-size: 0.86rem;
       line-height: 1.5;
@@ -769,7 +929,6 @@
       flex-direction: column;
       gap: 10px;
     }
-
     .example-box {
       background: rgba(30, 41, 59, 0.9);
       border: 1px solid var(--gold-border);
@@ -778,13 +937,7 @@
       font-size: 0.78rem;
       color: #fef3c7;
     }
-
-    .example-ref {
-      color: var(--gold);
-      font-weight: 800;
-      margin-bottom: 4px;
-    }
-
+    .example-ref { color: var(--gold); font-weight: 800; margin-bottom: 4px; }
     .modal-btn {
       appearance: none;
       border: none;
@@ -800,7 +953,6 @@
       background: linear-gradient(135deg, #10b981, #0d9488);
       color: #ffffff;
     }
-
     .modal-btn.secondary {
       margin-top: 8px;
       background: #1e293b;
@@ -809,19 +961,9 @@
       font-size: 0.75rem;
       padding: 10px;
     }
+    .win-emoji { font-size: 3rem; margin-bottom: 6px; display: inline-block; animation: trophyDance 1.5s ease-in-out infinite; }
+    .win-sub { font-size: 0.9rem; color: #cbd5e1; margin-top: 4px; }
 
-    .win-emoji {
-      font-size: 3rem;
-      margin-bottom: 6px;
-    }
-
-    .win-sub {
-      font-size: 0.9rem;
-      color: #cbd5e1;
-      margin-top: 4px;
-    }
-
-    /* Confetti Canvas */
     #confetti-canvas {
       position: fixed;
       inset: 0;
@@ -831,211 +973,105 @@
       z-index: 60;
     }
 
-    /* Animations */
-    @keyframes popIn {
-      0% { transform: scale(0.7); opacity: 0.25; }
-      70% { transform: scale(1.15); }
-      100% { transform: scale(1); opacity: 1; }
-    }
-
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-6px); }
-      40% { transform: translateX(6px); }
-      60% { transform: translateX(-4px); }
-      80% { transform: translateX(4px); }
-    }
-
-    .shake-anim {
-      animation: shake 0.36s ease-in-out;
-    }
-
-    @keyframes celebrateRow {
-      0% { transform: scale(1); }
-      45% { transform: scale(1.04); background-color: rgba(52, 211, 153, 0.35); }
-      100% { transform: scale(1); }
-    }
-
-    .celebrate-row {
-      animation: celebrateRow 0.45s ease-out;
-    }
-
-    @keyframes pulseUrgent {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.06); opacity: 0.78; }
-    }
-
-    .online-overlay{position:fixed;inset:0;z-index:10000;background:linear-gradient(160deg,#0b1120,#131c31);display:flex;align-items:center;justify-content:center;padding:20px}
-    .online-card{width:min(100%,430px);background:#172238;border:1px solid #475569;border-radius:20px;padding:24px;box-shadow:0 20px 60px #0008;text-align:center}
-    .online-card h2{font-size:1.45rem;margin-bottom:8px}.online-card p{color:#cbd5e1;line-height:1.5;margin:8px 0 16px}
-    .online-card input{width:100%;padding:13px;border-radius:10px;border:1px solid #64748b;background:#0f172a;color:white;font-size:1rem;margin:7px 0;text-align:center;text-transform:uppercase}
-    .online-card button{width:100%;padding:13px;margin-top:9px;border:0;border-radius:10px;background:#0284c7;color:white;font-weight:800;font-size:1rem}
-    .online-card button.secondary{background:#334155}.online-status{font-size:.9rem;color:#fbbf24;min-height:24px;margin-top:12px}.online-room{font-size:2rem;letter-spacing:.2em;font-weight:900;color:#7dd3fc;padding:8px}
-    .online-pill{font-size:.72rem;color:#a7f3d0;border:1px solid #34d39966;border-radius:20px;padding:5px 8px;margin-left:5px}
-
-    /* Modern arcade polish: motion, depth, and responsive touch feedback */
-    :root {
-      --card-bg: rgba(15, 23, 42, 0.76);
-      --card-border: rgba(148, 163, 184, 0.22);
-    }
-    body {
-      position: relative;
-      isolation: isolate;
-      background: radial-gradient(ellipse at 12% 4%, rgba(37,99,235,.24), transparent 38%),
-                  radial-gradient(ellipse at 92% 22%, rgba(219,39,119,.17), transparent 34%),
-                  linear-gradient(145deg, #070b18 0%, #111b35 48%, #090f20 100%);
-      background-size: 140% 140%;
-      animation: ambientShift 18s ease-in-out infinite alternate;
-    }
-    body::before, body::after {
-      content: "";
-      position: fixed;
-      z-index: -1;
-      width:  min(65vw, 520px);
-      aspect-ratio: 1;
-      border-radius: 50%;
-      filter: blur(75px);
-      opacity: .16;
-      pointer-events: none;
-      animation: floatGlow 13s ease-in-out infinite alternate;
-    }
-    body::before { background: #2563eb; top: -22%; left: -24%; }
-    body::after { background: #db2777; right: -28%; bottom: -24%; animation-delay: -6s; }
-    .app { position: relative; }
-    .header, .score-card, .column, .dock, .feedback, .online-card, .modal-card {
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      box-shadow: 0 14px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.045);
-    }
-    .header {
-      border-color: rgba(148,163,184,.28);
-      background: linear-gradient(120deg, rgba(30,41,59,.88), rgba(15,23,42,.76));
-      animation: slideDown .65s cubic-bezier(.2,.8,.2,1) both;
-    }
-    .brand-icon { animation: iconFloat 4s ease-in-out infinite; }
-    .brand-title { text-shadow: 0 0 22px rgba(125,211,252,.2); }
-    .score-card {
-      position: relative;
-      overflow: hidden;
-      border-color: rgba(148,163,184,.24);
-      transition: transform .28s cubic-bezier(.2,.8,.2,1), border-color .28s ease, box-shadow .28s ease, background .28s ease;
-    }
-    .score-card::after {
-      content: ""; position: absolute; inset: 0; opacity: 0;
-      background: linear-gradient(115deg, transparent 15%, rgba(255,255,255,.09) 48%, transparent 78%);
-      transform: translateX(-120%); transition: opacity .25s ease;
-    }
-    .score-card.active { transform: translateY(-3px) scale(1.025); }
-    .score-card.p1.active { box-shadow: 0 0 0 1px rgba(56,189,248,.25), 0 0 28px rgba(14,165,233,.22); }
-    .score-card.p2.active { box-shadow: 0 0 0 1px rgba(251,113,133,.25), 0 0 28px rgba(244,63,94,.2); }
-    .score-card.active::after { opacity: 1; animation: sheen 1.4s ease-in-out infinite; }
-    .score-num { transition: transform .25s ease, color .25s ease; }
-    .score-card.score-bump .score-num { animation: scoreBump .48s cubic-bezier(.2,.9,.25,1.4); color: var(--gold); }
-    .mode-toggle { box-shadow: inset 0 2px 8px rgba(0,0,0,.25); }
-    .mode-btn { transition: transform .2s ease, background .25s ease, color .25s ease, box-shadow .25s ease; }
-    .mode-btn:active { transform: scale(.94); }
-    .board { perspective: 1000px; }
-    .column {
-      border-radius: 19px;
-      background: linear-gradient(155deg, rgba(30,41,59,.82), rgba(10,17,34,.8));
-      transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
-      animation: riseIn .65s cubic-bezier(.2,.8,.2,1) both;
-    }
-    .column:nth-child(2) { animation-delay: .1s; }
-    .column.col-p1 { box-shadow: inset 0 1px 0 rgba(56,189,248,.08), 0 12px 28px rgba(0,0,0,.24); }
-    .column.col-p2 { box-shadow: inset 0 1px 0 rgba(251,113,133,.08), 0 12px 28px rgba(0,0,0,.24); }
-    .word-row {
-      position: relative;
-      overflow: hidden;
-      background: linear-gradient(145deg, rgba(51,65,85,.56), rgba(15,23,42,.68));
-      border-color: rgba(148,163,184,.22);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
-      transition: transform .22s cubic-bezier(.2,.8,.2,1), border-color .22s ease, background .22s ease, box-shadow .22s ease;
-      animation: wordEnter .42s cubic-bezier(.2,.8,.2,1) both;
-    }
-    .word-row:nth-child(2) { animation-delay: .035s; }
-    .word-row:nth-child(3) { animation-delay: .07s; }
-    .word-row:nth-child(4) { animation-delay: .105s; }
-    .word-row:nth-child(5) { animation-delay: .14s; }
-    .word-row:nth-child(6) { animation-delay: .175s; }
-    .word-row:nth-child(7) { animation-delay: .21s; }
-    .word-row.interactive:active { transform: scale(.965); }
-    .word-row.active-p1 { box-shadow: 0 0 0 1px rgba(56,189,248,.22), 0 0 20px rgba(14,165,233,.16), inset 0 1px 0 rgba(255,255,255,.08); }
-    .word-row.active-p2 { box-shadow: 0 0 0 1px rgba(251,113,133,.22), 0 0 20px rgba(244,63,94,.15), inset 0 1px 0 rgba(255,255,255,.08); }
-    .word-row.solved { animation: solvedFlash .55s ease both; }
-    .letter-slot { transition: color .2s ease, border-color .2s ease, transform .2s ease; }
-    .feedback { border-color: rgba(148,163,184,.24); }
-    .feedback.success, .feedback.error, .feedback.hint { animation: toastPop .28s cubic-bezier(.2,.8,.2,1); }
-    .dock {
-      border-color: rgba(148,163,184,.32);
-      background: linear-gradient(145deg, rgba(30,41,59,.96), rgba(10,16,31,.96));
-      box-shadow: 0 18px 42px rgba(0,0,0,.42), 0 0 24px rgba(59,130,246,.08), inset 0 1px 0 rgba(255,255,255,.07);
-      transition: border-color .25s ease, box-shadow .25s ease;
-    }
-    .guess-input { background: rgba(15,23,42,.9); border-color: rgba(148,163,184,.38); transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
-    .guess-input:focus { box-shadow: 0 0 0 3px rgba(56,189,248,.14), 0 0 18px rgba(56,189,248,.12); transform: translateY(-1px); }
-    .btn-small, .btn-hint, .btn-go, .modal-btn, .online-card button {
-      position: relative; overflow: hidden;
-      transition: transform .18s ease, filter .2s ease, box-shadow .2s ease;
-    }
-    .btn-small:hover, .btn-hint:hover:not(:disabled), .btn-go:hover:not(:disabled), .modal-btn:hover, .online-card button:hover { filter: brightness(1.12); transform: translateY(-2px); }
-    .btn-go { background-size: 180% 180%; animation: buttonShimmer 5s ease infinite; }
-    .btn-hint:hover:not(:disabled) { box-shadow: 0 6px 18px rgba(245,158,11,.28); }
-    .turn-pill { animation: pillPulse 2.4s ease-in-out infinite; }
-    .timer-badge { box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
-    .progress-track { height: 7px; background: rgba(2,6,23,.72); box-shadow: inset 0 1px 3px rgba(0,0,0,.4); }
-    .progress-fill { box-shadow: 0 0 12px currentColor; }
-    .modal-backdrop { opacity: 0; transition: opacity .22s ease; }
-    .modal-backdrop.open { opacity: 1; }
-    .modal-card { border-color: rgba(148,163,184,.3); background: linear-gradient(145deg, rgba(30,41,59,.98), rgba(10,16,31,.98)); animation: modalIn .35s cubic-bezier(.18,.9,.25,1.2) both; }
-    .win-emoji { display: inline-block; filter: drop-shadow(0 5px 14px rgba(251,191,36,.25)); animation: trophyDance 1.5s ease-in-out infinite; }
-    .online-overlay { background: radial-gradient(ellipse at 20% 10%, rgba(37,99,235,.25), transparent 45%), radial-gradient(ellipse at 90% 85%, rgba(219,39,119,.2), transparent 42%), linear-gradient(145deg,#070b18,#111b35 55%,#090f20); }
-    .online-card { border-color: rgba(148,163,184,.3); background: linear-gradient(145deg, rgba(30,41,59,.96), rgba(10,16,31,.96)); animation: modalIn .5s cubic-bezier(.18,.9,.25,1.2) both; }
-    .online-room { text-shadow: 0 0 24px rgba(125,211,252,.45); animation: codeGlow 2.4s ease-in-out infinite; }
     @keyframes ambientShift { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
     @keyframes floatGlow { from { transform: translate3d(0,0,0) scale(.9); } to { transform: translate3d(12vw,8vh,0) scale(1.15); } }
     @keyframes slideDown { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes riseIn { from { opacity: 0; transform: translateY(18px) rotateX(3deg); } to { opacity: 1; transform: translateY(0) rotateX(0); } }
-    @keyframes wordEnter { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes riseIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes iconFloat { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-3px) rotate(3deg); } }
-    @keyframes sheen { 0% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
-    @keyframes scoreBump { 0% { transform: scale(1); } 45% { transform: scale(1.42) rotate(-4deg); } 100% { transform: scale(1); } }
-    @keyframes solvedFlash { 0% { transform: scale(.96); filter: brightness(1.7); } 55% { transform: scale(1.025); } 100% { transform: scale(1); filter: brightness(1); } }
-    @keyframes toastPop { from { opacity: .4; transform: translateY(5px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
-    @keyframes pillPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(56,189,248,0); } 50% { box-shadow: 0 0 0 4px rgba(56,189,248,.07); } }
-    @keyframes buttonShimmer { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+    @keyframes solvedFlash { 0% { transform: scale(.96); filter: brightness(1.6); } 55% { transform: scale(1.02); } 100% { transform: scale(1); filter: brightness(1); } }
+    @keyframes popIn { 0% { transform: scale(0.7); opacity: 0.25; } 70% { transform: scale(1.15); } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+    .shake-anim { animation: shake 0.36s ease-in-out; }
+    @keyframes celebrateRow { 0% { transform: scale(1); } 45% { transform: scale(1.04); background-color: rgba(52, 211, 153, 0.35); } 100% { transform: scale(1); } }
+    .celebrate-row { animation: celebrateRow 0.45s ease-out; }
+    @keyframes pulseUrgent { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.06); opacity: 0.78; } }
     @keyframes modalIn { from { opacity: 0; transform: translateY(18px) scale(.94); } to { opacity: 1; transform: translateY(0) scale(1); } }
     @keyframes trophyDance { 0%,100% { transform: rotate(-5deg) translateY(0); } 50% { transform: rotate(5deg) translateY(-7px); } }
-    @keyframes codeGlow { 0%,100% { text-shadow: 0 0 12px rgba(125,211,252,.2); } 50% { text-shadow: 0 0 28px rgba(125,211,252,.65); } }
-    @media (hover: hover) {
-      .word-row.interactive:hover { transform: translateY(-2px); border-color: rgba(125,211,252,.65); }
-      .column:hover { box-shadow: 0 18px 38px rgba(0,0,0,.3); }
-    }
-    @media (max-width: 380px) {
-      .app { padding-left: 7px; padding-right: 7px; gap: 8px; }
-      .column { padding: 6px; }
-      .word-row { min-height: 38px; }
-      .dock { padding: 8px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
-    }
-
   </style>
 </head>
 <body>
+  <!-- LOBBY OVERLAY -->
   <div class="online-overlay" id="online-overlay">
     <div class="online-card">
-      <div style="font-size:2rem">🔗</div><h2>Play Together Online</h2>
-      <p>Connect Peter’s Samsung and Christine’s iPhone for a live shared game. Keep this page open on both phones.</p>
-      <button id="online-create">Create a Game</button>
-      <div id="online-created" hidden><p>Have Christine enter this room code on her phone:</p><div class="online-room" id="online-code">------</div></div>
-      <p style="margin:16px 0 4px">— or join a game —</p>
-      <input id="online-join-code" maxlength="6" placeholder="ENTER 6-DIGIT CODE" inputmode="numeric">
-      <button class="secondary" id="online-join">Join Game</button>
-      <div class="online-status" id="online-status">Choose Create or Join to begin.</div>
+      <div style="font-size:2rem;margin-bottom:4px;">🔗</div>
+      <h2>Chain Link: NT Verses</h2>
+      <p class="sub">Pick your nickname and player count, then host or join a live room—or play right on one device.</p>
+
+      <div id="lobby-setup">
+        <div class="lobby-tabs">
+          <button type="button" class="lobby-tab active" id="tab-host">Host Game</button>
+          <button type="button" class="lobby-tab" id="tab-join">Join Game</button>
+        </div>
+
+        <!-- HOST PANEL -->
+        <div id="panel-host">
+          <div class="field-group">
+            <label class="field-label" for="host-nickname">Your Nickname</label>
+            <input id="host-nickname" type="text" maxlength="16" placeholder="e.g., Alex" autocomplete="off" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="host-player-count">Number of Players</label>
+            <select id="host-player-count">
+              <option value="2" selected>2 Players</option>
+              <option value="3">3 Players</option>
+              <option value="4">4 Players</option>
+              <option value="5">5 Players</option>
+              <option value="6">6 Players</option>
+              <option value="7">7 Players</option>
+              <option value="8">8 Players</option>
+            </select>
+          </div>
+          <button type="button" class="primary-btn" id="online-create">Create Online Room</button>
+          <button type="button" class="ghost-btn" id="open-local-setup">Play on This Device (Pass &amp; Play)</button>
+        </div>
+
+        <!-- JOIN PANEL -->
+        <div id="panel-join" hidden>
+          <div class="field-group">
+            <label class="field-label" for="join-nickname">Your Nickname</label>
+            <input id="join-nickname" type="text" maxlength="16" placeholder="e.g., Jordan" autocomplete="off" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="online-join-code">6-Digit Room Code</label>
+            <input id="online-join-code" type="text" maxlength="6" placeholder="123456" inputmode="numeric" autocomplete="off" />
+          </div>
+          <button type="button" class="primary-btn" id="online-join">Join Room</button>
+        </div>
+
+        <!-- LOCAL PASS & PLAY PANEL -->
+        <div id="panel-local" hidden>
+          <div class="field-group">
+            <label class="field-label" for="local-player-count">Number of Players</label>
+            <select id="local-player-count">
+              <option value="2" selected>2 Players</option>
+              <option value="3">3 Players</option>
+              <option value="4">4 Players</option>
+              <option value="5">5 Players</option>
+              <option value="6">6 Players</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Player Nicknames</label>
+            <div class="local-names-grid" id="local-names-grid"></div>
+          </div>
+          <button type="button" class="start-btn" id="btn-start-local">Start Local Game</button>
+          <button type="button" class="ghost-btn" id="btn-back-lobby">← Back to Online Lobby</button>
+        </div>
+      </div>
+
+      <!-- WAITING ROOM (Online) -->
+      <div id="lobby-waiting" hidden>
+        <p class="sub" style="margin-bottom:4px;" id="waiting-header">Room Code</p>
+        <div class="online-room" id="online-code">------</div>
+        <div class="player-lobby-list" id="waiting-players"></div>
+        <button type="button" class="start-btn" id="btn-host-start" hidden>Start Game</button>
+        <button type="button" class="ghost-btn" id="btn-leave-lobby">Leave Room</button>
+      </div>
+
+      <div class="online-status" id="online-status"></div>
     </div>
   </div>
+
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <canvas id="confetti-canvas"></canvas>
 
@@ -1061,60 +1097,23 @@
       </div>
     </header>
 
-    <!-- Scoreboard & Mode Switch -->
-    <section class="scoreboard">
-      <div class="score-card p1" id="card-p1">
-        <div class="score-name p1"><span class="dot p1"></span>Peter</div>
-        <div class="score-num-wrap">
-          <span class="score-num" id="score-p1">0</span>
-          <span class="score-label">wins</span>
-        </div>
+    <!-- Mode Bar -->
+    <div class="mode-bar">
+      <div class="mode-toggle">
+        <button type="button" class="mode-btn active-race" id="mode-race">Race</button>
+        <button type="button" class="mode-btn" id="mode-coop">Co-op</button>
       </div>
+      <div class="mode-sub" id="mode-sub">Every player races on their own verse</div>
+    </div>
 
-      <div class="mode-center">
-        <div class="mode-toggle">
-          <button type="button" class="mode-btn active-race" id="mode-race">Race</button>
-          <button type="button" class="mode-btn" id="mode-coop">Co-op</button>
-        </div>
-        <div class="mode-sub" id="mode-sub">Peter vs Christine</div>
-      </div>
+    <!-- Dynamic Scoreboard -->
+    <section class="scoreboard" id="scoreboard"></section>
 
-      <div class="score-card p2" id="card-p2">
-        <div class="score-name p2"><span class="dot p2"></span>Christine</div>
-        <div class="score-num-wrap">
-          <span class="score-num" id="score-p2">0</span>
-          <span class="score-label">wins</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- Two-Column Verse Board -->
-    <main class="board">
-      <div class="column col-p1">
-        <div class="col-header">
-          <div class="col-title-wrap">
-            <div class="col-player p1" id="col-0-title"><span class="dot p1"></span>Peter</div>
-            <span class="ref-badge" id="col-0-ref">—</span>
-          </div>
-          <div class="col-progress" id="col-0-progress">2/7</div>
-        </div>
-        <div class="chain-list" id="chain-0"></div>
-      </div>
-
-      <div class="column col-p2">
-        <div class="col-header">
-          <div class="col-title-wrap">
-            <div class="col-player p2" id="col-1-title"><span class="dot p2"></span>Christine</div>
-            <span class="ref-badge" id="col-1-ref">—</span>
-          </div>
-          <div class="col-progress" id="col-1-progress">2/7</div>
-        </div>
-        <div class="chain-list" id="chain-1"></div>
-      </div>
-    </main>
+    <!-- Dynamic Verse Board -->
+    <main class="board" id="board"></main>
 
     <!-- Feedback Toast Banner -->
-    <div class="feedback" id="feedback-bar">Loading verses...</div>
+    <div class="feedback" id="feedback-bar">Waiting for players...</div>
 
     <!-- Bottom Input Dock -->
     <section class="dock">
@@ -1128,7 +1127,7 @@
             </svg>
             <span id="timer-text">30s</span>
           </span>
-          <span class="turn-pill" id="turn-pill">Peter's Turn</span>
+          <span class="turn-pill" id="turn-pill">Turn</span>
         </div>
       </div>
 
@@ -1174,8 +1173,8 @@
           <div class="example-ref">John 3:16 (NKJV)</div>
           <div>FOR → <strong>GOD → SO → LOVED → THE → WORLD</strong> → THAT</div>
         </div>
-        <p><strong>Race Mode:</strong> Peter solves the left verse, Christine solves the right verse. You have <strong>30 seconds</strong> per turn. A <strong>Hint</strong>, <strong>wrong guess</strong>, or <strong>timeout</strong> reveals the next letter and skips the turn to the other player.</p>
-        <p><strong>Co-op Mode:</strong> Work together on both verses! Tap either column's next blank word to solve it. Hints, wrong guesses, and timeouts reveal a letter without skipping turns.</p>
+        <p><strong>Race Mode:</strong> Each player gets their own verse column. You have <strong>30 seconds</strong> per turn. A <strong>Hint</strong>, <strong>wrong guess</strong>, or <strong>timeout</strong> reveals the next letter and passes the turn to the next player.</p>
+        <p><strong>Co-op Mode:</strong> Everyone works together on two shared verses! Tap either column's next blank word to solve it. Hints, wrong guesses, and timeouts reveal a letter without skipping turns.</p>
       </div>
       <button type="button" class="modal-btn" id="btn-rules-ok">Let's Play!</button>
     </div>
@@ -1185,7 +1184,7 @@
   <div class="modal-backdrop" id="win-modal">
     <div class="modal-card center">
       <div class="win-emoji" id="win-emoji">🏆</div>
-      <h2 class="modal-title" id="win-title">Peter Wins!</h2>
+      <h2 class="modal-title" id="win-title">Winner!</h2>
       <p class="win-sub" id="win-subtitle">Completed all 7 words first!</p>
       <button type="button" class="modal-btn" id="btn-win-next">New Game →</button>
       <button type="button" class="modal-btn secondary" id="btn-win-close">View Completed Board</button>
@@ -1195,7 +1194,7 @@
   <script>
     document.addEventListener("DOMContentLoaded", function () {
       // =====================================================================
-      // 1. 32 NEW TESTAMENT (NKJV) 7-WORD VERSE PHRASES
+      // 1. 32 NEW TESTAMENT (NKJV) 7-WORD VERSE PHRASES & COLOR PALETTE
       // =====================================================================
       const CHAIN_POOL = [
         { ref: "John 3:16", words: ["FOR", "GOD", "SO", "LOVED", "THE", "WORLD", "THAT"] },
@@ -1232,34 +1231,61 @@
         { ref: "1 Peter 5:7", words: ["CASTING", "ALL", "YOUR", "CARE", "UPON", "HIM", "CARES"] }
       ];
 
-      const STORAGE_KEY_SEEN = "chainlink_nkjv_seen_v1";
-      const STORAGE_KEY_ROUND = "chainlink_nkjv_round_v1";
+      const PALETTE = [
+        { color: "#38bdf8", bg: "rgba(56,189,248,0.14)", border: "rgba(56,189,248,0.34)", glow: "rgba(56,189,248,0.28)" },
+        { color: "#fb7185", bg: "rgba(251,113,133,0.14)", border: "rgba(251,113,133,0.34)", glow: "rgba(251,113,133,0.28)" },
+        { color: "#34d399", bg: "rgba(52,211,153,0.14)", border: "rgba(52,211,153,0.34)", glow: "rgba(52,211,153,0.28)" },
+        { color: "#fbbf24", bg: "rgba(251,191,36,0.14)", border: "rgba(251,191,36,0.34)", glow: "rgba(251,191,36,0.28)" },
+        { color: "#a78bfa", bg: "rgba(167,139,250,0.14)", border: "rgba(167,139,250,0.34)", glow: "rgba(167,139,250,0.28)" },
+        { color: "#22d3ee", bg: "rgba(34,211,238,0.14)", border: "rgba(34,211,238,0.34)", glow: "rgba(34,211,238,0.28)" },
+        { color: "#fb923c", bg: "rgba(251,146,60,0.14)", border: "rgba(251,146,60,0.34)", glow: "rgba(251,146,60,0.28)" },
+        { color: "#f472b6", bg: "rgba(244,114,182,0.14)", border: "rgba(244,114,182,0.34)", glow: "rgba(244,114,182,0.28)" }
+      ];
+
+      const STORAGE_KEY_SEEN = "chainlink_nkjv_seen_mp_v1";
+      const STORAGE_KEY_ROUND = "chainlink_nkjv_round_mp_v1";
       const TURN_DURATION = 30;
 
       // =====================================================================
       // 2. DOM REFERENCES
       // =====================================================================
       const els = {
+        onlineOverlay: document.getElementById("online-overlay"),
+        lobbySetup: document.getElementById("lobby-setup"),
+        lobbyWaiting: document.getElementById("lobby-waiting"),
+        tabHost: document.getElementById("tab-host"),
+        tabJoin: document.getElementById("tab-join"),
+        panelHost: document.getElementById("panel-host"),
+        panelJoin: document.getElementById("panel-join"),
+        panelLocal: document.getElementById("panel-local"),
+        hostNickname: document.getElementById("host-nickname"),
+        hostPlayerCount: document.getElementById("host-player-count"),
+        joinNickname: document.getElementById("join-nickname"),
+        joinCodeInput: document.getElementById("online-join-code"),
+        btnCreateOnline: document.getElementById("online-create"),
+        btnJoinOnline: document.getElementById("online-join"),
+        btnOpenLocal: document.getElementById("open-local-setup"),
+        localPlayerCount: document.getElementById("local-player-count"),
+        localNamesGrid: document.getElementById("local-names-grid"),
+        btnStartLocal: document.getElementById("btn-start-local"),
+        btnBackLobby: document.getElementById("btn-back-lobby"),
+        waitingHeader: document.getElementById("waiting-header"),
+        onlineCode: document.getElementById("online-code"),
+        waitingPlayers: document.getElementById("waiting-players"),
+        btnHostStart: document.getElementById("btn-host-start"),
+        btnLeaveLobby: document.getElementById("btn-leave-lobby"),
+        onlineStatus: document.getElementById("online-status"),
+
         roundLabel: document.getElementById("round-label"),
         poolStatus: document.getElementById("pool-status"),
         btnResetHistory: document.getElementById("btn-reset-history"),
         btnRules: document.getElementById("btn-rules"),
         btnNewGame: document.getElementById("btn-new-game"),
-        cardP1: document.getElementById("card-p1"),
-        cardP2: document.getElementById("card-p2"),
-        scoreP1: document.getElementById("score-p1"),
-        scoreP2: document.getElementById("score-p2"),
+        scoreboard: document.getElementById("scoreboard"),
+        board: document.getElementById("board"),
         modeRace: document.getElementById("mode-race"),
         modeCoop: document.getElementById("mode-coop"),
         modeSub: document.getElementById("mode-sub"),
-        col0Title: document.getElementById("col-0-title"),
-        col1Title: document.getElementById("col-1-title"),
-        col0Ref: document.getElementById("col-0-ref"),
-        col1Ref: document.getElementById("col-1-ref"),
-        col0Progress: document.getElementById("col-0-progress"),
-        col1Progress: document.getElementById("col-1-progress"),
-        chain0: document.getElementById("chain-0"),
-        chain1: document.getElementById("chain-1"),
         feedbackBar: document.getElementById("feedback-bar"),
         activePrompt: document.getElementById("active-prompt"),
         timerBadge: document.getElementById("timer-badge"),
@@ -1283,23 +1309,55 @@
       };
 
       // =====================================================================
-      // 3. GAME STATE
+      // 3. GAME STATE & ONLINE STATE
       // =====================================================================
       const state = {
+        started: false,
         roundNumber: 0,
         mode: "race", // "race" | "coop"
-        activePlayer: 0, // 0 = Peter, 1 = Christine
-        activeCol: 0, // 0 = left, 1 = right
+        players: [
+          { index: 0, name: "Player 1" },
+          { index: 1, name: "Player 2" }
+        ],
+        activePlayer: 0,
+        activeCol: 0,
         scores: [0, 0],
-        currentChains: [[], []],
-        currentRefs: ["", ""],
-        revealed: [[], []],
-        hinted: [[], []],
-        solved: [[], []],
+        currentChains: [],
+        currentRefs: [],
+        revealed: [],
+        hinted: [],
+        solved: [],
         roundOver: false,
+        winnerIndex: -1,
         timeLeft: TURN_DURATION,
         timerId: null
       };
+
+      const online = {
+        peer: null,
+        host: false,
+        connected: false,
+        isLocal: false,
+        playerIndex: 0,
+        expectedPlayers: 2,
+        roomCode: "",
+        conns: {}, // host: peerId -> { conn, playerIndex }
+        hostConn: null, // guest: conn to host
+        lastRoundOver: false
+      };
+
+      function pColor(idx) {
+        return PALETTE[idx % PALETTE.length];
+      }
+
+      function playerName(idx) {
+        return state.players[idx] ? state.players[idx].name : "Player " + (idx + 1);
+      }
+
+      function sanitizeName(raw, fallback) {
+        const cleaned = (raw || "").trim().replace(/\s+/g, " ").slice(0, 16);
+        return cleaned || fallback;
+      }
 
       // =====================================================================
       // 4. STORAGE & SHUFFLE HELPERS
@@ -1330,17 +1388,12 @@
       }
 
       function saveSeen(seen) {
-        try {
-          window.localStorage.setItem(STORAGE_KEY_SEEN, JSON.stringify(seen));
-        } catch (e) {
-          // Ignore storage errors safely
-        }
+        try { window.localStorage.setItem(STORAGE_KEY_SEEN, JSON.stringify(seen)); } catch (e) {}
       }
 
       function loadRound() {
         try {
-          const raw = window.localStorage.getItem(STORAGE_KEY_ROUND);
-          const n = parseInt(raw || "0", 10);
+          const n = parseInt(window.localStorage.getItem(STORAGE_KEY_ROUND) || "0", 10);
           return Number.isNaN(n) ? 0 : n;
         } catch (e) {
           return 0;
@@ -1348,42 +1401,32 @@
       }
 
       function saveRound(num) {
-        try {
-          window.localStorage.setItem(STORAGE_KEY_ROUND, String(num));
-        } catch (e) {
-          // Ignore storage errors safely
-        }
+        try { window.localStorage.setItem(STORAGE_KEY_ROUND, String(num)); } catch (e) {}
       }
 
-      function pickFreshPair() {
+      function pickFreshVerses(count) {
         let seen = loadSeen();
         let unseen = [];
         for (let i = 0; i < CHAIN_POOL.length; i++) {
           if (seen.indexOf(i) === -1) unseen.push(i);
         }
-        if (unseen.length < 2) {
+        if (unseen.length < count) {
           seen = [];
           unseen = [];
           for (let i = 0; i < CHAIN_POOL.length; i++) unseen.push(i);
         }
-        const shuffled = shuffle(unseen);
-        const pair = [shuffled[0], shuffled[1]];
-        seen.push(pair[0], pair[1]);
+        const picked = shuffle(unseen).slice(0, count);
+        seen.push.apply(seen, picked);
         saveSeen(seen);
-        return pair;
+        return picked;
       }
 
       // =====================================================================
-      // 5. UTILITY HELPERS
+      // 5. UI HELPERS & TIMER
       // =====================================================================
-      function playerName(idx) {
-        return idx === 0 ? "Peter" : "Christine";
-      }
-
       function getNextUnsolvedRow(col) {
-        return state.solved[col].findIndex(function (done) {
-          return !done;
-        });
+        if (!state.solved[col]) return -1;
+        return state.solved[col].findIndex(function (done) { return !done; });
       }
 
       function setFeedback(text, kind) {
@@ -1391,20 +1434,18 @@
         els.feedbackBar.className = "feedback" + (kind ? " " + kind : "");
       }
 
+      function setStatus(text) {
+        els.onlineStatus.textContent = text;
+      }
+
       function focusInput() {
-        if (state.roundOver) return;
+        if (state.roundOver || !state.started) return;
         setTimeout(function () {
-          try {
-            els.guessInput.focus({ preventScroll: true });
-          } catch (e) {
-            try { els.guessInput.focus(); } catch (err) {}
-          }
+          try { els.guessInput.focus({ preventScroll: true }); }
+          catch (e) { try { els.guessInput.focus(); } catch (err) {} }
         }, 50);
       }
 
-      // =====================================================================
-      // 6. 30-SECOND COUNTDOWN TIMER
-      // =====================================================================
       function updateTimerUI() {
         const t = Math.max(0, state.timeLeft);
         const pct = (t / TURN_DURATION) * 100;
@@ -1414,21 +1455,13 @@
         els.timerBadge.className = "timer-badge";
         els.timerBar.className = "progress-fill";
 
-        if (state.roundOver) {
-          els.timerBar.classList.add("coop");
-          return;
-        }
-
+        if (state.roundOver) return;
         if (t <= 5) {
           els.timerBadge.classList.add("urgent");
           els.timerBar.classList.add("urgent");
         } else if (t <= 10) {
           els.timerBadge.classList.add("warn");
           els.timerBar.classList.add("warn");
-        } else if (state.mode === "coop") {
-          els.timerBar.classList.add("coop");
-        } else if (state.activePlayer === 1) {
-          els.timerBar.classList.add("p2");
         }
       }
 
@@ -1443,99 +1476,132 @@
         stopTimer();
         state.timeLeft = TURN_DURATION;
         updateTimerUI();
-        if (state.roundOver) return;
+        if (state.roundOver || !state.started) return;
+        if (online.connected && !online.host) return; // only host drives timer
 
         state.timerId = setInterval(function () {
-          if (state.roundOver) {
-            stopTimer();
-            return;
-          }
+          if (state.roundOver) { stopTimer(); return; }
           state.timeLeft -= 1;
           updateTimerUI();
           if (state.timeLeft <= 0) {
             stopTimer();
             revealNextLetter("timeout");
+            publishState();
+          } else {
+            publishState();
           }
         }, 1000);
       }
 
       // =====================================================================
-      // 7. NEW GAME & RENDER
+      // 6. START NEW ROUND & RENDER
       // =====================================================================
+      function colCountForMode() {
+        return state.mode === "coop" ? 2 : state.players.length;
+      }
+
       function startNewGame() {
         stopTimer();
-        const pair = pickFreshPair();
-        state.currentChains = [
-          CHAIN_POOL[pair[0]].words.slice(),
-          CHAIN_POOL[pair[1]].words.slice()
-        ];
-        state.currentRefs = [CHAIN_POOL[pair[0]].ref, CHAIN_POOL[pair[1]].ref];
+        state.started = true;
+        const numCols = colCountForMode();
+        const picked = pickFreshVerses(numCols);
+
+        state.currentChains = picked.map(function (i) { return CHAIN_POOL[i].words.slice(); });
+        state.currentRefs = picked.map(function (i) { return CHAIN_POOL[i].ref; });
         state.roundNumber += 1;
         saveRound(state.roundNumber);
 
         state.roundOver = false;
+        state.winnerIndex = -1;
         state.activePlayer = 0;
         state.activeCol = 0;
 
-        for (let c = 0; c < 2; c++) {
+        state.revealed = [];
+        state.hinted = [];
+        state.solved = [];
+
+        for (let c = 0; c < numCols; c++) {
           const words = state.currentChains[c];
           const last = words.length - 1;
-          state.revealed[c] = words.map(function (w, r) {
-            return r === 0 || r === last ? w.length : 0;
-          });
-          state.hinted[c] = words.map(function (w) {
-            return new Array(w.length).fill(false);
-          });
-          state.solved[c] = words.map(function (_, r) {
-            return r === 0 || r === last;
-          });
+          state.revealed[c] = words.map(function (w, r) { return r === 0 || r === last ? w.length : 0; });
+          state.hinted[c] = words.map(function (w) { return new Array(w.length).fill(false); });
+          state.solved[c] = words.map(function (_, r) { return r === 0 || r === last; });
         }
 
         els.guessInput.value = "";
-        setFeedback("Round " + state.roundNumber + ": Fresh NKJV verses! Peter goes first.", "");
+        setFeedback("Round " + state.roundNumber + ": Fresh NKJV verses! " + playerName(0) + " goes first.", "");
         render();
         startTimer();
+        applyPermissions();
         focusInput();
       }
 
       function render() {
-        els.roundLabel.textContent = "Round " + state.roundNumber + " • NKJV";
+        const liveBadge = online.connected ? '<span class="online-pill">LIVE</span>' : "";
+        els.roundLabel.innerHTML = "Round " + state.roundNumber + " • NKJV" + liveBadge;
         els.poolStatus.textContent = "Seen: " + loadSeen().length + " / " + CHAIN_POOL.length + " verses";
 
-        els.scoreP1.textContent = state.scores[0];
-        els.scoreP2.textContent = state.scores[1];
-        els.col0Ref.textContent = state.currentRefs[0] || "—";
-        els.col1Ref.textContent = state.currentRefs[1] || "—";
-
-        // Mode toggle styling
+        // Mode toggle
         if (state.mode === "race") {
           els.modeRace.className = "mode-btn active-race";
           els.modeCoop.className = "mode-btn";
-          els.modeSub.textContent = "Peter vs Christine";
-          els.col0Title.innerHTML = '<span class="dot p1"></span>Peter';
-          els.col1Title.innerHTML = '<span class="dot p2"></span>Christine';
+          els.modeSub.textContent = state.players.length + " players racing";
         } else {
           els.modeRace.className = "mode-btn";
           els.modeCoop.className = "mode-btn active-coop";
-          els.modeSub.textContent = "Teamwork Mode";
-          els.col0Title.innerHTML = '<span class="dot p1"></span>Verse A';
-          els.col1Title.innerHTML = '<span class="dot p2"></span>Verse B';
+          els.modeSub.textContent = "Teamwork Mode (" + state.players.length + " players)";
         }
 
-        // Active score card highlight
-        els.cardP1.className = "score-card p1" + (!state.roundOver && state.mode === "race" && state.activePlayer === 0 ? " active" : "");
-        els.cardP2.className = "score-card p2" + (!state.roundOver && state.mode === "race" && state.activePlayer === 1 ? " active" : "");
+        // Dynamic Scoreboard
+        els.scoreboard.innerHTML = "";
+        state.players.forEach(function (pl, idx) {
+          const col = pColor(idx);
+          const card = document.createElement("div");
+          const isActive = !state.roundOver && state.mode === "race" && state.activePlayer === idx;
+          card.className = "score-card" + (isActive ? " active" : "");
+          card.style.setProperty("--p-color", col.color);
+          card.style.setProperty("--p-glow", col.glow);
 
-        // Render both columns
-        for (let c = 0; c < 2; c++) {
-          const listEl = c === 0 ? els.chain0 : els.chain1;
-          const progEl = c === 0 ? els.col0Progress : els.col1Progress;
-          const words = state.currentChains[c];
+          const isYou = online.connected && online.playerIndex === idx ? " (You)" : "";
+          card.innerHTML =
+            '<div class="score-name"><span class="dot"></span>' + escapeHtml(pl.name + isYou) + '</div>' +
+            '<div class="score-num-wrap"><span class="score-num">' + (state.scores[idx] || 0) + '</span><span class="score-label">wins</span></div>';
+          els.scoreboard.appendChild(card);
+        });
+
+        // Dynamic Board
+        const numCols = state.currentChains.length;
+        els.board.className = "board " + (numCols === 2 ? "two-cols" : "many-cols");
+        els.board.innerHTML = "";
+
+        for (let c = 0; c < numCols; c++) {
+          const colStyle = state.mode === "coop" ? pColor(c) : pColor(c);
+          const colEl = document.createElement("div");
+          const isActiveCol = !state.roundOver && state.activeCol === c;
+          colEl.className = "column" + (isActiveCol ? " active-col" : "");
+          colEl.style.setProperty("--p-color", colStyle.color);
+          colEl.style.setProperty("--p-bg", colStyle.bg);
+          colEl.style.setProperty("--p-border", colStyle.border);
+          colEl.style.setProperty("--p-glow", colStyle.glow);
+
+          const words = state.currentChains[c] || [];
           const nextRow = getNextUnsolvedRow(c);
-          const solvedCount = state.solved[c].filter(Boolean).length;
+          const solvedCount = state.solved[c] ? state.solved[c].filter(Boolean).length : 0;
+          const colLabel = state.mode === "coop" ? "Verse " + String.fromCharCode(65 + c) : playerName(c);
 
-          progEl.textContent = solvedCount + "/" + words.length;
-          listEl.innerHTML = "";
+          const header = document.createElement("div");
+          header.className = "col-header";
+          header.innerHTML =
+            '<div class="col-title-wrap">' +
+              '<div class="col-player"><span class="dot"></span>' + escapeHtml(colLabel) + '</div>' +
+              '<span class="ref-badge">' + escapeHtml(state.currentRefs[c] || "—") + '</span>' +
+            '</div>' +
+            '<div class="col-progress">' + solvedCount + "/" + words.length + '</div>';
+          colEl.appendChild(header);
+
+          const listEl = document.createElement("div");
+          listEl.className = "chain-list";
+          listEl.id = "chain-" + c;
 
           words.forEach(function (word, r) {
             const isAnchor = r === 0 || r === words.length - 1;
@@ -1547,23 +1613,23 @@
             rowBtn.type = "button";
             rowBtn.className = "word-row";
 
-            if (isTarget) {
-              rowBtn.classList.add(c === 0 ? "active-p1" : "active-p2", "interactive");
-            } else if (isAnchor) {
-              rowBtn.classList.add("anchor");
-            } else if (isSolved) {
-              rowBtn.classList.add("solved");
-            } else {
-              rowBtn.classList.add("locked");
-            }
+            if (isTarget) rowBtn.classList.add("active-target", "interactive");
+            else if (isAnchor) rowBtn.classList.add("anchor");
+            else if (isSolved) rowBtn.classList.add("solved");
+            else rowBtn.classList.add("locked");
 
             if (!state.roundOver && r === nextRow) {
               rowBtn.classList.add("interactive");
               rowBtn.addEventListener("click", function () {
                 if (state.mode === "coop" || state.activePlayer === c) {
+                  if (online.connected && !online.host) {
+                    sendToHost({ type: "selectCol", col: c });
+                    return;
+                  }
                   state.activeCol = c;
-                  if(online.connected && !online.host){sendOnline({type:"selectCol",col:c});}
-                  render(); focusInput(); publish();
+                  render();
+                  focusInput();
+                  publishState();
                 } else {
                   setFeedback("It's " + playerName(state.activePlayer) + "'s turn in Race Mode!", "");
                 }
@@ -1583,61 +1649,82 @@
                 slot.classList.add(state.hinted[c][r][i] ? "hinted" : "revealed");
               } else {
                 slot.textContent = "";
-                if (isTarget) {
-                  slot.classList.add(c === 0 ? "empty-p1" : "empty-p2");
-                }
+                if (isTarget) slot.classList.add("empty-active");
               }
               rowBtn.appendChild(slot);
             }
-
             listEl.appendChild(rowBtn);
           });
+
+          colEl.appendChild(listEl);
+          els.board.appendChild(colEl);
         }
 
-        // Bottom dock prompt & turn pill
+        // Dock styling
+        const activeTheme = state.mode === "coop" ? { color: "#34d399" } : pColor(state.activePlayer);
+        document.documentElement.style.setProperty("--active-color", activeTheme.color);
+
         if (state.roundOver) {
           els.activePrompt.textContent = "Round complete! Tap New Game.";
-          els.activePrompt.className = "prompt-text coop";
           els.turnPill.textContent = "Finished";
-          els.turnPill.className = "turn-pill coop";
-          els.guessInput.disabled = true;
-          els.btnHint.disabled = true;
-          els.btnGo.disabled = true;
         } else {
-          els.guessInput.disabled = false;
-          els.btnHint.disabled = false;
-          els.btnGo.disabled = false;
-
           const nextRow = getNextUnsolvedRow(state.activeCol);
           const word = nextRow !== -1 ? state.currentChains[state.activeCol][nextRow] : "";
           const prevWord = nextRow > 0 ? state.currentChains[state.activeCol][nextRow - 1] : "";
-
           els.activePrompt.textContent = word
-            ? prevWord + " → " + "_".repeat(word.length) + " (" + word.length + " letters)"
+            ? prevWord + " → " + "_".repeat(word.length) + " (" + word.length + ")"
             : "All solved!";
+          els.turnPill.textContent = state.mode === "coop" ? "Co-op" : playerName(state.activePlayer) + "'s Turn";
+        }
+      }
 
-          if (state.mode === "coop") {
-            els.activePrompt.className = "prompt-text coop";
-            els.turnPill.textContent = "Co-op";
-            els.turnPill.className = "turn-pill coop";
-            els.guessInput.className = "guess-input";
-          } else if (state.activePlayer === 0) {
-            els.activePrompt.className = "prompt-text";
-            els.turnPill.textContent = "Peter's Turn";
-            els.turnPill.className = "turn-pill";
-            els.guessInput.className = "guess-input";
-          } else {
-            els.activePrompt.className = "prompt-text p2";
-            els.turnPill.textContent = "Christine's Turn";
-            els.turnPill.className = "turn-pill p2";
-            els.guessInput.className = "guess-input p2-focus";
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function applyPermissions() {
+        if (!online.connected || online.isLocal) {
+          els.guessInput.disabled = state.roundOver;
+          els.btnGo.disabled = state.roundOver;
+          els.btnHint.disabled = state.roundOver;
+          els.modeRace.disabled = false;
+          els.modeCoop.disabled = false;
+          els.btnNewGame.disabled = false;
+          els.btnResetHistory.disabled = false;
+          els.guessInput.placeholder = "TYPE WORD...";
+          return;
+        }
+        const canAct = state.mode === "coop" || state.activePlayer === online.playerIndex;
+        els.guessInput.disabled = state.roundOver || !canAct;
+        els.btnGo.disabled = state.roundOver || !canAct;
+        els.btnHint.disabled = state.roundOver || !canAct;
+        els.guessInput.placeholder = canAct ? "TYPE WORD..." : "Waiting for " + playerName(state.activePlayer) + "...";
+        els.modeRace.disabled = !online.host;
+        els.modeCoop.disabled = !online.host;
+        els.btnNewGame.disabled = !online.host;
+        els.btnResetHistory.disabled = !online.host;
+        els.btnWinNext.style.display = online.host ? "" : "none";
+      }
+
+      // =====================================================================
+      // 7. SHARED HINT / WRONG-GUESS / TIMEOUT & GUESS HANDLING
+      // =====================================================================
+      function advanceRaceTurn() {
+        const count = state.players.length;
+        for (let step = 1; step <= count; step++) {
+          const nextIdx = (state.activePlayer + step) % count;
+          if (getNextUnsolvedRow(nextIdx) !== -1) {
+            state.activePlayer = nextIdx;
+            state.activeCol = nextIdx;
+            return;
           }
         }
       }
 
-      // =====================================================================
-      // 8. SHARED HINT / WRONG-GUESS / TIMEOUT HELPER
-      // =====================================================================
       function revealNextLetter(reason) {
         if (state.roundOver) return;
         const col = state.activeCol;
@@ -1652,18 +1739,16 @@
         state.revealed[col][row] = idx + 1;
         const letter = target[idx];
         const wordDone = state.revealed[col][row] === target.length;
-
-        if (wordDone) {
-          state.solved[col][row] = true;
-        }
+        if (wordDone) state.solved[col][row] = true;
 
         const colDone = getNextUnsolvedRow(col) === -1;
-        const otherDone = getNextUnsolvedRow(1 - col) === -1;
+        const allDone = state.currentChains.every(function (_, c) { return getNextUnsolvedRow(c) === -1; });
 
         if (state.mode === "race" && colDone) {
           stopTimer();
-          state.scores[col] += 1;
+          state.scores[col] = (state.scores[col] || 0) + 1;
           state.roundOver = true;
+          state.winnerIndex = col;
           render();
           updateTimerUI();
           launchConfetti();
@@ -1671,67 +1756,54 @@
           return;
         }
 
-        if (state.mode === "coop" && colDone && otherDone) {
+        if (state.mode === "coop" && allDone) {
           stopTimer();
-          state.scores[0] += 1;
-          state.scores[1] += 1;
+          state.players.forEach(function (_, i) { state.scores[i] = (state.scores[i] || 0) + 1; });
           state.roundOver = true;
+          state.winnerIndex = -1;
           render();
           updateTimerUI();
           launchConfetti();
-          openWinModal("Team Victory!", "Peter & Christine solved both verses!", "🥳");
+          openWinModal("Team Victory!", "Everyone solved both verses together!", "🥳");
           return;
         }
 
         if (state.mode === "race") {
-          state.activePlayer = 1 - state.activePlayer;
-          if (getNextUnsolvedRow(state.activePlayer) !== -1) {
-            state.activeCol = state.activePlayer;
-          }
+          advanceRaceTurn();
           const nextName = playerName(state.activePlayer);
-          if (reason === "wrong") {
-            setFeedback(
-              (wordDone ? 'Wrong! Revealed "' + target + '"' : 'Wrong! Revealed "' + letter + '"') +
-                " — turn skipped to " + nextName + ".",
-              "error"
-            );
-          } else if (reason === "timeout") {
-            setFeedback(
-              (wordDone ? 'Time\'s up! Revealed "' + target + '"' : 'Time\'s up! Revealed "' + letter + '"') +
-                " — turn skipped to " + nextName + ".",
-              "error"
-            );
-          } else {
-            setFeedback(
-              (wordDone ? 'Hint revealed "' + target + '"!' : 'Hint used ("' + letter + '")!') +
-                " Turn skipped to " + nextName + ".",
-              "hint"
-            );
-          }
+          const prefix =
+            reason === "wrong" ? 'Wrong! Revealed "' + (wordDone ? target : letter) + '"' :
+            reason === "timeout" ? 'Time\'s up! Revealed "' + (wordDone ? target : letter) + '"' :
+            'Hint revealed "' + (wordDone ? target : letter) + '"';
+          setFeedback(prefix + " — turn skipped to " + nextName + ".", reason === "hint" ? "hint" : "error");
         } else {
-          if (colDone && !otherDone) {
-            state.activeCol = 1 - col;
+          if (colDone && !allDone) {
+            const nextOpen = state.currentChains.findIndex(function (_, c) { return getNextUnsolvedRow(c) !== -1; });
+            if (nextOpen !== -1) state.activeCol = nextOpen;
           }
-          if (reason === "wrong") {
-            setFeedback(wordDone ? 'Wrong! Revealed "' + target + '".' : 'Wrong! Revealed "' + letter + '".', "error");
-          } else if (reason === "timeout") {
-            setFeedback(wordDone ? 'Time\'s up! Revealed "' + target + '".' : 'Time\'s up! Revealed "' + letter + '".', "error");
-          } else {
-            setFeedback(wordDone ? 'Hint revealed "' + target + '"!' : 'Hint used ("' + letter + '")!', "hint");
-          }
+          const prefix =
+            reason === "wrong" ? 'Wrong! Revealed "' + (wordDone ? target : letter) + '".' :
+            reason === "timeout" ? 'Time\'s up! Revealed "' + (wordDone ? target : letter) + '".' :
+            'Hint used ("' + (wordDone ? target : letter) + '")!';
+          setFeedback(prefix, reason === "hint" ? "hint" : "error");
         }
 
         render();
         startTimer();
+        applyPermissions();
         focusInput();
       }
 
-      // =====================================================================
-      // 9. GUESS SUBMISSION
-      // =====================================================================
       function handleGuessSubmit(e) {
-        e.preventDefault();
+        if (e && e.preventDefault) e.preventDefault();
         if (state.roundOver) return;
+
+        if (online.connected && !online.host) {
+          const g = els.guessInput.value.trim().toUpperCase();
+          if (g) sendToHost({ type: "guess", guess: g });
+          els.guessInput.value = "";
+          return;
+        }
 
         const guess = els.guessInput.value.trim().toUpperCase().replace(/[^A-Z]/g, "");
         if (!guess) {
@@ -1751,49 +1823,52 @@
           els.guessInput.value = "";
 
           const colDone = getNextUnsolvedRow(col) === -1;
-          const otherDone = getNextUnsolvedRow(1 - col) === -1;
+          const allDone = state.currentChains.every(function (_, c) { return getNextUnsolvedRow(c) === -1; });
 
           render();
-
-          const listEl = col === 0 ? els.chain0 : els.chain1;
-          if (listEl.children[row]) {
-            listEl.children[row].classList.add("celebrate-row");
-          }
+          const listEl = document.getElementById("chain-" + col);
+          if (listEl && listEl.children[row]) listEl.children[row].classList.add("celebrate-row");
 
           if (state.mode === "race" && colDone) {
             stopTimer();
-            state.scores[col] += 1;
+            state.scores[col] = (state.scores[col] || 0) + 1;
             state.roundOver = true;
+            state.winnerIndex = col;
             render();
             updateTimerUI();
             launchConfetti();
             openWinModal(playerName(col) + " Wins!", "Completed " + state.currentRefs[col] + " first!", "🏆");
+            publishState();
             return;
           }
 
-          if (state.mode === "coop" && colDone && otherDone) {
+          if (state.mode === "coop" && allDone) {
             stopTimer();
-            state.scores[0] += 1;
-            state.scores[1] += 1;
+            state.players.forEach(function (_, i) { state.scores[i] = (state.scores[i] || 0) + 1; });
             state.roundOver = true;
+            state.winnerIndex = -1;
             render();
             updateTimerUI();
             launchConfetti();
-            openWinModal("Team Victory!", "Peter & Christine solved both verses!", "🥳");
+            openWinModal("Team Victory!", "Everyone solved both verses together!", "🥳");
+            publishState();
             return;
           }
 
-          if (state.mode === "coop" && colDone && !otherDone) {
-            state.activeCol = 1 - col;
+          if (state.mode === "coop" && colDone && !allDone) {
+            const nextOpen = state.currentChains.findIndex(function (_, c) { return getNextUnsolvedRow(c) !== -1; });
+            if (nextOpen !== -1) state.activeCol = nextOpen;
             render();
           }
 
           setFeedback('Nice! "' + target + '" is correct!', "success");
           startTimer();
+          applyPermissions();
           focusInput();
+          publishState();
         } else {
-          const listEl = col === 0 ? els.chain0 : els.chain1;
-          if (listEl.children[row]) {
+          const listEl = document.getElementById("chain-" + col);
+          if (listEl && listEl.children[row]) {
             listEl.children[row].classList.remove("shake-anim");
             void listEl.children[row].offsetWidth;
             listEl.children[row].classList.add("shake-anim");
@@ -1803,11 +1878,12 @@
           els.guessInput.classList.add("shake-anim");
           els.guessInput.value = "";
           revealNextLetter("wrong");
+          publishState();
         }
       }
 
       // =====================================================================
-      // 10. MODALS & CONFETTI
+      // 8. MODALS & CONFETTI
       // =====================================================================
       function openWinModal(title, subtitle, emoji) {
         els.winTitle.textContent = title;
@@ -1830,7 +1906,7 @@
 
       function launchConfetti() {
         resizeCanvas();
-        const colors = ["#38bdf8", "#818cf8", "#fb7185", "#fbbf24", "#34d399", "#f472b6"];
+        const colors = PALETTE.map(function (p) { return p.color; });
         particles = [];
         for (let i = 0; i < 110; i++) {
           particles.push({
@@ -1873,159 +1949,442 @@
             ctx.restore();
           }
         }
-        if (alive > 0) {
-          requestAnimationFrame(animateConfetti);
-        } else {
+        if (alive > 0) requestAnimationFrame(animateConfetti);
+        else {
           confettiActive = false;
           ctx.clearRect(0, 0, els.confettiCanvas.width, els.confettiCanvas.height);
         }
-        if(online.connected) applyTurnPermissions();
       }
 
       // =====================================================================
-      // ONLINE MULTIPLAYER (PeerJS data channel; host is authoritative)
+      // 9. LOBBY & MULTI-PEER ONLINE SYNC (PeerJS)
       // =====================================================================
-      const online = { peer:null, conn:null, host:false, connected:false, player:0, lastRoundOver:false, syncing:false };
-      const onlineOverlay = document.getElementById("online-overlay");
-      const onlineStatus = document.getElementById("online-status");
-      const onlineCode = document.getElementById("online-code");
-      const onlineCreated = document.getElementById("online-created");
-      function onlineStatusText(t){ onlineStatus.textContent=t; }
-      function sendOnline(obj){ if(online.conn && online.conn.open) online.conn.send(obj); }
-      function snapshot(){
-        return {type:"state", state:{roundNumber:state.roundNumber,mode:state.mode,activePlayer:state.activePlayer,activeCol:state.activeCol,scores:state.scores,currentChains:state.currentChains,currentRefs:state.currentRefs,revealed:state.revealed,hinted:state.hinted,solved:state.solved,roundOver:state.roundOver,timeLeft:state.timeLeft},feedback:els.feedbackBar.textContent,feedbackClass:els.feedbackBar.className};
+      function renderLocalInputs() {
+        const count = parseInt(els.localPlayerCount.value, 10) || 2;
+        els.localNamesGrid.innerHTML = "";
+        for (let i = 0; i < count; i++) {
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.maxLength = 16;
+          inp.placeholder = "Player " + (i + 1);
+          inp.dataset.idx = i;
+          els.localNamesGrid.appendChild(inp);
+        }
       }
-      function publish(){ if(online.host && online.connected) sendOnline(snapshot()); }
-      function applySnapshot(msg){
-        if(online.host || !msg.state) return;
-        const incoming=msg.state;
-        Object.keys(incoming).forEach(k=>{state[k]=incoming[k];});
-        els.guessInput.value="";
-        setFeedback(msg.feedback||"Connected!", (msg.feedbackClass||"").replace("feedback"," ").trim());
-        stopTimer(); render(); state.timeLeft=incoming.timeLeft; updateTimerUI();
-        if(state.roundOver && !online.lastRoundOver){
-          online.lastRoundOver=true;
-          if(state.mode==="coop") openWinModal("Team Victory!","Peter & Christine solved both verses!","🥳");
-          else openWinModal(playerName(state.activeCol)+" Wins!","Completed "+state.currentRefs[state.activeCol]+"!","🏆");
-        } else if(!state.roundOver){ online.lastRoundOver=false; closeWinModal(); }
-        applyTurnPermissions();
-      }
-      function applyTurnPermissions(){
-        if(!online.connected) return;
-        const canAct = state.mode==="coop" || state.activePlayer===online.player;
-        els.guessInput.disabled = state.roundOver || !canAct;
-        els.btnGo.disabled = state.roundOver || !canAct;
-        els.btnHint.disabled = state.roundOver || !canAct;
-        els.guessInput.placeholder = canAct ? "Type the missing word..." : "Waiting for your turn...";
-        document.getElementById("mode-race").disabled = !online.host;
-        document.getElementById("mode-coop").disabled = !online.host;
-        document.getElementById("btn-new-game").disabled = !online.host;
-        document.getElementById("btn-reset-history").disabled = !online.host;
-      }
-      function handleOnlineMessage(msg){
-        if(!msg) return;
-        if(msg.type==="state"){applySnapshot(msg);return;}
-        if(!online.host) return;
-        if(msg.type==="guess") { if(state.mode==="race" && state.activePlayer!==1)return; els.guessInput.value=msg.guess||""; handleGuessSubmit({preventDefault:function(){}}); }
-        else if(msg.type==="hint") { if(state.mode==="race" && state.activePlayer!==1)return; revealNextLetter("hint"); }
-        else if(msg.type==="selectCol" && state.mode==="coop") { state.activeCol=msg.col===1?1:0; render(); }
-        publish(); applyTurnPermissions();
-      }
-      function connectData(conn, isHost){
-        online.conn=conn; online.host=isHost; online.player=isHost?0:1;
-        conn.on("open",function(){
-          online.connected=true; onlineOverlay.style.display="none";
-          document.getElementById("round-label").insertAdjacentHTML("beforeend",'<span class="online-pill">LIVE</span>');
-          if(isHost){ setFeedback("Christine joined! Peter goes first.","success"); publish(); }
-          else { onlineStatusText("Connected!"); }
-          applyTurnPermissions();
+
+      function renderWaitingRoom() {
+        els.lobbySetup.hidden = true;
+        els.lobbyWaiting.hidden = false;
+        els.onlineCode.textContent = online.roomCode;
+        els.waitingHeader.textContent =
+          "Room Code • " + state.players.length + " / " + online.expectedPlayers + " Joined";
+
+        els.waitingPlayers.innerHTML = "";
+        state.players.forEach(function (pl, idx) {
+          const col = pColor(idx);
+          const row = document.createElement("div");
+          row.className = "player-lobby-item";
+          const role = idx === 0 ? "Host" : (idx === online.playerIndex ? "You" : "Joined");
+          row.innerHTML =
+            '<div class="player-lobby-left">' +
+              '<span class="dot" style="background:' + col.color + ';"></span>' +
+              '<span>' + escapeHtml(pl.name) + '</span>' +
+            '</div>' +
+            '<span style="font-size:0.72rem;color:#94a3b8;">' + role + '</span>';
+          els.waitingPlayers.appendChild(row);
         });
-        conn.on("data",handleOnlineMessage);
-        conn.on("close",function(){online.connected=false; onlineOverlay.style.display="flex"; onlineStatusText("Connection lost. Reconnect using the same room code.");});
-        conn.on("error",function(){onlineStatusText("Connection issue. Check both phones are online and try again.");});
-      }
-      document.getElementById("online-create").addEventListener("click",function(){
-        if(typeof Peer==="undefined"){onlineStatusText("Could not load the connection service. Check internet and refresh.");return;}
-        onlineStatusText("Creating room...");
-        const code=String(Math.floor(100000+Math.random()*900000));
-        online.peer=new Peer("chainlink-"+code);
-        online.peer.on("open",function(){online.host=true;online.player=0;onlineCreated.hidden=false;onlineCode.textContent=code;onlineStatusText("Room ready. Waiting for Christine to join...");});
-        online.peer.on("connection",function(conn){if(online.conn){conn.close();return;}connectData(conn,true);});
-        online.peer.on("error",function(err){onlineStatusText(err.type==="unavailable-id"?"Room code collision. Tap Create again.":"Could not create room. Refresh and try again.");});
-      });
-      document.getElementById("online-join").addEventListener("click",function(){
-        if(typeof Peer==="undefined"){onlineStatusText("Could not load the connection service. Check internet and refresh.");return;}
-        const code=document.getElementById("online-join-code").value.replace(/\D/g,"");
-        if(code.length!==6){onlineStatusText("Enter the 6-digit room code.");return;}
-        onlineStatusText("Joining room...");
-        online.peer=new Peer();
-        online.peer.on("open",function(){const conn=online.peer.connect("chainlink-"+code,{reliable:true});connectData(conn,false);});
-        online.peer.on("error",function(){onlineStatusText("Could not connect. Check the code and try again.");});
-      });
-      // The guest sends moves to Peter's phone; only the host changes game state.
-      const originalGuessHandler=handleGuessSubmit;
-      function multiplayerGuess(e){
-        if(online.connected && !online.host){e.preventDefault();const guess=els.guessInput.value.trim().toUpperCase();if(guess)sendOnline({type:"guess",guess});els.guessInput.value="";return;}
-        originalGuessHandler(e); publish(); applyTurnPermissions();
+
+        if (online.host) {
+          els.btnHostStart.hidden = false;
+          els.btnHostStart.disabled = state.players.length < 2;
+          els.btnHostStart.textContent =
+            state.players.length >= online.expectedPlayers
+              ? "Start Game (" + state.players.length + " Players)"
+              : "Start Now (" + state.players.length + "/" + online.expectedPlayers + " Joined)";
+        } else {
+          els.btnHostStart.hidden = true;
+        }
       }
 
+      function lobbySnapshot() {
+        return {
+          type: "lobby",
+          roomCode: online.roomCode,
+          expectedPlayers: online.expectedPlayers,
+          players: state.players
+        };
+      }
+
+      function stateSnapshot() {
+        return {
+          type: "state",
+          state: {
+            started: state.started,
+            roundNumber: state.roundNumber,
+            mode: state.mode,
+            players: state.players,
+            activePlayer: state.activePlayer,
+            activeCol: state.activeCol,
+            scores: state.scores,
+            currentChains: state.currentChains,
+            currentRefs: state.currentRefs,
+            revealed: state.revealed,
+            hinted: state.hinted,
+            solved: state.solved,
+            roundOver: state.roundOver,
+            winnerIndex: state.winnerIndex,
+            timeLeft: state.timeLeft
+          },
+          feedback: els.feedbackBar.textContent,
+          feedbackClass: els.feedbackBar.className
+        };
+      }
+
+      function broadcast(obj) {
+        if (!online.host) return;
+        Object.keys(online.conns).forEach(function (peerId) {
+          const entry = online.conns[peerId];
+          if (entry && entry.conn && entry.conn.open) {
+            entry.conn.send(obj);
+          }
+        });
+      }
+
+      function publishState() {
+        if (online.host && online.connected && state.started) {
+          broadcast(stateSnapshot());
+        }
+      }
+
+      function sendToHost(obj) {
+        if (online.hostConn && online.hostConn.open) {
+          online.hostConn.send(obj);
+        }
+      }
+
+      function applyGuestState(msg) {
+        if (online.host || !msg.state) return;
+        const inc = msg.state;
+        Object.keys(inc).forEach(function (k) { state[k] = inc[k]; });
+        if (state.started) {
+          els.onlineOverlay.style.display = "none";
+        }
+        setFeedback(msg.feedback || "Connected!", (msg.feedbackClass || "").replace("feedback", "").trim());
+        stopTimer();
+        render();
+        state.timeLeft = inc.timeLeft;
+        updateTimerUI();
+
+        if (state.roundOver && !online.lastRoundOver) {
+          online.lastRoundOver = true;
+          launchConfetti();
+          if (state.mode === "coop") openWinModal("Team Victory!", "Everyone solved both verses together!", "🥳");
+          else openWinModal(playerName(state.winnerIndex) + " Wins!", "Completed " + state.currentRefs[state.winnerIndex] + "!", "🏆");
+        } else if (!state.roundOver) {
+          online.lastRoundOver = false;
+          closeWinModal();
+        }
+        applyPermissions();
+      }
+
+      function resetToLobby() {
+        stopTimer();
+        if (online.peer) {
+          try { online.peer.destroy(); } catch (e) {}
+          online.peer = null;
+        }
+        online.conns = {};
+        online.hostConn = null;
+        online.connected = false;
+        online.host = false;
+        online.isLocal = false;
+        state.started = false;
+        els.lobbyWaiting.hidden = true;
+        els.lobbySetup.hidden = false;
+        els.onlineOverlay.style.display = "flex";
+        setStatus("");
+      }
+
+      // Tabs
+      els.tabHost.addEventListener("click", function () {
+        els.tabHost.classList.add("active");
+        els.tabJoin.classList.remove("active");
+        els.panelHost.hidden = false;
+        els.panelJoin.hidden = true;
+        els.panelLocal.hidden = true;
+        setStatus("");
+      });
+      els.tabJoin.addEventListener("click", function () {
+        els.tabJoin.classList.add("active");
+        els.tabHost.classList.remove("active");
+        els.panelJoin.hidden = false;
+        els.panelHost.hidden = true;
+        els.panelLocal.hidden = true;
+        setStatus("");
+      });
+      els.btnOpenLocal.addEventListener("click", function () {
+        els.panelHost.hidden = true;
+        els.panelJoin.hidden = true;
+        els.panelLocal.hidden = false;
+        renderLocalInputs();
+        setStatus("");
+      });
+      els.btnBackLobby.addEventListener("click", function () {
+        els.panelLocal.hidden = true;
+        els.panelHost.hidden = false;
+        els.tabHost.classList.add("active");
+        els.tabJoin.classList.remove("active");
+        setStatus("");
+      });
+      els.localPlayerCount.addEventListener("change", renderLocalInputs);
+      els.btnLeaveLobby.addEventListener("click", resetToLobby);
+
+      // Start Local Game
+      els.btnStartLocal.addEventListener("click", function () {
+        const inputs = els.localNamesGrid.querySelectorAll("input");
+        state.players = [];
+        state.scores = [];
+        inputs.forEach(function (inp, i) {
+          state.players.push({ index: i, name: sanitizeName(inp.value, "Player " + (i + 1)) });
+          state.scores.push(0);
+        });
+        online.isLocal = true;
+        online.connected = false;
+        online.host = true;
+        els.onlineOverlay.style.display = "none";
+        startNewGame();
+      });
+
+      // Host Online Room
+      els.btnCreateOnline.addEventListener("click", function () {
+        if (typeof Peer === "undefined") {
+          setStatus("Could not load PeerJS connection service. Check internet and refresh.");
+          return;
+        }
+        const hostName = sanitizeName(els.hostNickname.value, "Host");
+        const count = parseInt(els.hostPlayerCount.value, 10) || 2;
+        const code = String(Math.floor(100000 + Math.random() * 900000));
+
+        online.roomCode = code;
+        online.expectedPlayers = count;
+        online.host = true;
+        online.connected = true;
+        online.isLocal = false;
+        online.playerIndex = 0;
+        online.conns = {};
+        state.players = [{ index: 0, name: hostName }];
+        state.scores = [0];
+
+        setStatus("Creating room...");
+        online.peer = new Peer("chainlink-" + code);
+
+        online.peer.on("open", function () {
+          renderWaitingRoom();
+          setStatus("Share code " + code + " with the other players.");
+        });
+
+        online.peer.on("connection", function (conn) {
+          conn.on("data", function (msg) {
+            if (!msg) return;
+            if (msg.type === "join") {
+              if (state.started) {
+                conn.send({ type: "error", message: "Game has already started." });
+                setTimeout(function () { conn.close(); }, 300);
+                return;
+              }
+              if (state.players.length >= online.expectedPlayers) {
+                conn.send({ type: "error", message: "Room is full (" + online.expectedPlayers + "/" + online.expectedPlayers + ")." });
+                setTimeout(function () { conn.close(); }, 300);
+                return;
+              }
+              const newIndex = state.players.length;
+              const nick = sanitizeName(msg.nickname, "Player " + (newIndex + 1));
+              state.players.push({ index: newIndex, name: nick });
+              state.scores.push(0);
+              online.conns[conn.peer] = { conn: conn, playerIndex: newIndex };
+
+              conn.send({ type: "joined", playerIndex: newIndex, roomCode: online.roomCode, expectedPlayers: online.expectedPlayers, players: state.players });
+              renderWaitingRoom();
+              broadcast(lobbySnapshot());
+
+              if (state.players.length === online.expectedPlayers) {
+                setStatus("All players joined! Tap Start Game when ready.");
+              }
+              return;
+            }
+
+            const entry = online.conns[conn.peer];
+            if (!entry || !state.started) return;
+
+            if (msg.type === "guess") {
+              if (state.mode === "race" && state.activePlayer !== entry.playerIndex) return;
+              els.guessInput.value = msg.guess || "";
+              handleGuessSubmit({ preventDefault: function () {} });
+            } else if (msg.type === "hint") {
+              if (state.mode === "race" && state.activePlayer !== entry.playerIndex) return;
+              revealNextLetter("hint");
+              publishState();
+            } else if (msg.type === "selectCol" && state.mode === "coop") {
+              if (msg.col >= 0 && msg.col < state.currentChains.length) {
+                state.activeCol = msg.col;
+                render();
+                publishState();
+              }
+            }
+          });
+
+          conn.on("close", function () {
+            const entry = online.conns[conn.peer];
+            if (entry) {
+              setStatus(playerName(entry.playerIndex) + " disconnected.");
+              delete online.conns[conn.peer];
+            }
+          });
+        });
+
+        online.peer.on("error", function (err) {
+          setStatus(err.type === "unavailable-id" ? "Room code in use. Tap Create again." : "Connection error. Refresh and try again.");
+        });
+      });
+
+      els.btnHostStart.addEventListener("click", function () {
+        if (!online.host || state.players.length < 2) return;
+        els.onlineOverlay.style.display = "none";
+        startNewGame();
+        publishState();
+      });
+
+      // Join Online Room
+      els.btnJoinOnline.addEventListener("click", function () {
+        if (typeof Peer === "undefined") {
+          setStatus("Could not load PeerJS connection service. Check internet and refresh.");
+          return;
+        }
+        const nick = sanitizeName(els.joinNickname.value, "Player");
+        const code = els.joinCodeInput.value.replace(/\D/g, "");
+        if (code.length !== 6) {
+          setStatus("Please enter the 6-digit room code.");
+          return;
+        }
+
+        setStatus("Connecting to room " + code + "...");
+        online.host = false;
+        online.isLocal = false;
+        online.peer = new Peer();
+
+        online.peer.on("open", function () {
+          const conn = online.peer.connect("chainlink-" + code, { reliable: true });
+          online.hostConn = conn;
+
+          conn.on("open", function () {
+            conn.send({ type: "join", nickname: nick });
+          });
+
+          conn.on("data", function (msg) {
+            if (!msg) return;
+            if (msg.type === "error") {
+              setStatus(msg.message || "Could not join room.");
+              return;
+            }
+            if (msg.type === "joined") {
+              online.connected = true;
+              online.playerIndex = msg.playerIndex;
+              online.roomCode = msg.roomCode;
+              online.expectedPlayers = msg.expectedPlayers;
+              state.players = msg.players;
+              renderWaitingRoom();
+              setStatus("Joined as " + nick + "! Waiting for host to start...");
+              return;
+            }
+            if (msg.type === "lobby") {
+              online.expectedPlayers = msg.expectedPlayers;
+              state.players = msg.players;
+              renderWaitingRoom();
+              return;
+            }
+            if (msg.type === "state") {
+              applyGuestState(msg);
+            }
+          });
+
+          conn.on("close", function () {
+            online.connected = false;
+            els.onlineOverlay.style.display = "flex";
+            setStatus("Disconnected from host.");
+          });
+
+          conn.on("error", function () {
+            setStatus("Connection issue. Check your code and try again.");
+          });
+        });
+
+        online.peer.on("error", function () {
+          setStatus("Could not find that room. Check the 6-digit code and try again.");
+        });
+      });
+
       // =====================================================================
-      // 11. EVENT LISTENERS & INIT
+      // 10. GAME EVENT LISTENERS
       // =====================================================================
-      els.guessForm.addEventListener("submit", multiplayerGuess);
+      els.guessForm.addEventListener("submit", handleGuessSubmit);
+
       els.btnHint.addEventListener("click", function () {
-        if(online.connected && !online.host){sendOnline({type:"hint"});return;}
-        revealNextLetter("hint"); publish(); applyTurnPermissions();
+        if (online.connected && !online.host) {
+          sendToHost({ type: "hint" });
+          return;
+        }
+        revealNextLetter("hint");
+        publishState();
       });
 
       els.modeRace.addEventListener("click", function () {
+        if (online.connected && !online.host) return;
         state.mode = "race";
-        state.activeCol = state.activePlayer;
-        if (getNextUnsolvedRow(state.activeCol) === -1) {
-          state.activeCol = 1 - state.activeCol;
-        }
-        render();
-        startTimer();
-        focusInput(); publish(); applyTurnPermissions();
+        startNewGame();
+        publishState();
       });
 
       els.modeCoop.addEventListener("click", function () {
+        if (online.connected && !online.host) return;
         state.mode = "coop";
-        render();
-        startTimer();
-        focusInput(); publish(); applyTurnPermissions();
+        startNewGame();
+        publishState();
       });
 
       els.btnNewGame.addEventListener("click", function () {
-        if(online.connected && !online.host)return;
-        closeWinModal(); startNewGame(); publish(); applyTurnPermissions();
+        if (online.connected && !online.host) return;
+        closeWinModal();
+        startNewGame();
+        publishState();
       });
 
       els.btnWinNext.addEventListener("click", function () {
-        if(online.connected && !online.host)return;
-        closeWinModal(); startNewGame(); publish(); applyTurnPermissions();
+        if (online.connected && !online.host) return;
+        closeWinModal();
+        startNewGame();
+        publishState();
       });
 
       els.btnWinClose.addEventListener("click", closeWinModal);
 
       els.btnResetHistory.addEventListener("click", function () {
+        if (online.connected && !online.host) return;
         stopTimer();
         saveSeen([]);
         state.roundNumber = 0;
         saveRound(0);
         setFeedback("Seen verse history cleared! Starting fresh.", "");
         startNewGame();
+        publishState();
       });
 
       els.btnRules.addEventListener("click", function () {
         els.rulesModal.classList.add("open");
       });
-
       function closeRules() {
         els.rulesModal.classList.remove("open");
         focusInput();
       }
-
       els.btnCloseRules.addEventListener("click", closeRules);
       els.btnRulesOk.addEventListener("click", closeRules);
       els.rulesModal.addEventListener("click", function (e) {
@@ -2036,8 +2395,7 @@
 
       resizeCanvas();
       state.roundNumber = loadRound();
-      startNewGame();
-      applyTurnPermissions();
+      renderLocalInputs();
     });
   </script>
 </body>
