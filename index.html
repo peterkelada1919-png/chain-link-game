@@ -2,8 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta name="application-name" content="VerseWeave">
+  <meta name="theme-color" content="#10143b">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="description" content="Connect the words. Reveal the meaning. Play VerseWeave word puzzles solo or with friends.">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Chain Link: NT Verses (NKJV) — Multiplayer</title>
+  <title>VerseWeave — Word Puzzles</title>
   <style>
     :root {
       --bg-top: #0b1120;
@@ -1110,17 +1114,33 @@
     .solo-lives .life-heart.used{opacity:.22;filter:grayscale(1);transform:scale(.82)}
     .solo-lives .life-count{font-size:.82rem;color:#cbd5e1}
     .solo-gameover .modal-card{border:1px solid rgba(251,113,133,.65);box-shadow:0 0 40px rgba(244,63,94,.22)}
+  
+    .category-picker{margin:0 0 14px;text-align:left}
+    .category-options{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:8px}
+    .category-btn{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px;border:1px solid rgba(148,163,184,.28);border-radius:14px;background:rgba(15,23,42,.72);color:#e2e8f0;text-align:left;cursor:pointer;transition:transform .18s,border-color .18s,background .18s}
+    .category-btn span{font-size:1.25rem}.category-btn strong{font-size:.9rem}.category-btn small{font-size:.72rem;color:#94a3b8}
+    .category-btn.active{border-color:#38bdf8;background:rgba(14,165,233,.16);box-shadow:0 0 0 1px rgba(56,189,248,.22),0 8px 24px rgba(14,165,233,.12)}
+    .category-btn:active{transform:scale(.98)}
+    @media(max-width:390px){.category-options{grid-template-columns:1fr}}
+
   </style>
 </head>
 <body>
   <!-- LOBBY OVERLAY -->
   <div class="online-overlay" id="online-overlay">
     <div class="online-card">
-      <div style="font-size:2rem;margin-bottom:4px;">🔗</div>
-      <h2 id="lobby-title">Chain Link: NT Verses</h2>
+      <div style="font-size:2rem;margin-bottom:4px;letter-spacing:-.12em;color:#67e8f9;font-weight:900;">W<span style="color:#fbbf24;">W</span></div>
+      <h2 id="lobby-title">VerseWeave</h2>
       <p class="sub" id="lobby-sub">Pick your nickname and player count, then host or join a live room—or play right on one device.</p>
 
       <div id="lobby-setup">
+        <div class="category-picker" role="group" aria-label="Puzzle category">
+          <div class="field-label">CHOOSE YOUR PUZZLE COLLECTION</div>
+          <div class="category-options">
+            <button type="button" class="category-btn active" id="category-classic" aria-pressed="true"><span>🧩</span><strong>Classic</strong><small>Everyday word chains</small></button>
+            <button type="button" class="category-btn" id="category-bible" aria-pressed="false"><span>📖</span><strong>Bible Challenge</strong><small>New Testament phrases</small></button>
+          </div>
+        </div>
         <div class="lobby-tabs">
           <button type="button" class="lobby-tab active" id="tab-host">Host Game</button>
           <button type="button" class="lobby-tab" id="tab-join">Join Game</button>
@@ -1219,14 +1239,14 @@
     <header class="header">
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          <svg width="24" height="24" viewBox="0 0 32 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 4 C7 4 8 20 13 20 S19 4 24 4 S27 10 30 20" stroke="#67e8f9" stroke-width="4"/>
+            <path d="M2 20 C7 20 8 4 13 4 S19 20 24 20 S27 14 30 4" stroke="#fbbf24" stroke-width="4"/>
           </svg>
         </div>
         <div class="brand-text">
-          <div class="brand-title" id="brand-title">Chain Link: NT Verses</div>
-          <div class="brand-sub" id="round-label">Round 1 • NKJV</div>
+          <div class="brand-title" id="brand-title">VerseWeave</div>
+          <div class="brand-sub" id="round-label">Bible Challenge • Round 1</div>
         </div>
       </div>
 
@@ -1366,6 +1386,34 @@
         { ref: "Hebrews 13:8", words: ["JESUS", "CHRIST", "IS", "THE", "SAME", "YESTERDAY", "TODAY"] },
         { ref: "James 1:5", words: ["IF", "ANY", "OF", "YOU", "LACKS", "WISDOM", "ASK"] },
         { ref: "1 Peter 5:7", words: ["CASTING", "ALL", "YOUR", "CARE", "UPON", "HIM", "CARES"] }
+      ];
+
+      // Original, general-purpose word chains written for VerseWeave Classic.
+      const CLASSIC_POOL = [
+        { ref: "Morning Momentum", words: ["WAKE", "UP", "TAKE", "A", "BREATH", "AND", "BEGIN"] },
+        { ref: "Little Discoveries", words: ["SMALL", "STEPS", "CAN", "LEAD", "TO", "BIG", "THINGS"] },
+        { ref: "Creative Sparks", words: ["IDEAS", "GROW", "WHEN", "CURIOUS", "MINDS", "KEEP", "EXPLORING"] },
+        { ref: "Good Company", words: ["FRIENDS", "MAKE", "ORDINARY", "DAYS", "FEEL", "MORE", "SPECIAL"] },
+        { ref: "Fresh Start", words: ["EVERY", "NEW", "DAY", "BRINGS", "ANOTHER", "CHANCE", "FORWARD"] },
+        { ref: "The Great Outdoors", words: ["FOLLOW", "THE", "TRAIL", "AND", "NOTICE", "WHAT", "CHANGES"] },
+        { ref: "Bright Ideas", words: ["ASK", "GOOD", "QUESTIONS", "FIND", "SURPRISING", "NEW", "ANSWERS"] },
+        { ref: "Kitchen Magic", words: ["MIX", "FRESH", "FLAVORS", "SHARE", "A", "WARM", "MEAL"] },
+        { ref: "Keep Learning", words: ["READ", "PRACTICE", "MAKE", "MISTAKES", "THEN", "TRY", "AGAIN"] },
+        { ref: "Team Spirit", words: ["WORK", "TOGETHER", "SHARE", "THE", "EFFORT", "CELEBRATE", "SUCCESS"] },
+        { ref: "Weekend Plans", words: ["PICK", "A", "PLACE", "PACK", "YOUR", "BAG", "GO"] },
+        { ref: "Quiet Moments", words: ["SLOW", "DOWN", "NOTICE", "THE", "CALM", "AROUND", "YOU"] },
+        { ref: "A Better Habit", words: ["START", "WITH", "ONE", "GOOD", "CHOICE", "EACH", "DAY"] },
+        { ref: "City Lights", words: ["STREETS", "GLOW", "AS", "THE", "EVENING", "MOVES", "ON"] },
+        { ref: "Make It Happen", words: ["PLAN", "YOUR", "WORK", "THEN", "TAKE", "THE", "FIRST"] },
+        { ref: "Kindness Counts", words: ["KIND", "WORDS", "CAN", "BRIGHTEN", "SOMEONES", "WHOLE", "DAY"] },
+        { ref: "Ocean Air", words: ["WAVES", "ROLL", "IN", "WHILE", "SEABIRDS", "CIRCLE", "ABOVE"] },
+        { ref: "Stay Curious", words: ["LOOK", "CLOSER", "THINK", "DEEPLY", "DISCOVER", "SOMETHING", "NEW"] },
+        { ref: "The Long Road", words: ["PATIENCE", "BUILDS", "PROGRESS", "ONE", "MILE", "AT", "A"] },
+        { ref: "Simple Joys", words: ["SUNSHINE", "MUSIC", "LAUGHTER", "MAKE", "A", "HAPPY", "MOMENT"] },
+        { ref: "Game Night", words: ["GATHER", "YOUR", "FRIENDS", "DEAL", "THE", "CARDS", "START"] },
+        { ref: "Mountain View", words: ["CLIMB", "HIGHER", "BREATHE", "DEEPER", "ENJOY", "THE", "VIEW"] },
+        { ref: "Digital Balance", words: ["PUT", "SCREENS", "ASIDE", "AND", "BE", "HERE", "NOW"] },
+        { ref: "Finish Strong", words: ["GIVE", "YOUR", "BEST", "KEEP", "GOING", "UNTIL", "DONE"] }
       ];
 
       const PALETTE = [
@@ -1581,6 +1629,7 @@
       }
 
       function getPool() {
+        if (state.category === "classic") return CLASSIC_POOL;
         return state.lang === "ar" ? CHAIN_POOL_AR : CHAIN_POOL;
       }
 
@@ -1659,8 +1708,8 @@
         });
       }
 
-      const STORAGE_KEY_SEEN = "chainlink_nkjv_seen_mp_v1";
-      const STORAGE_KEY_ROUND = "chainlink_nkjv_round_mp_v1";
+      function storageKeySeen() { return "verseweave_seen_v1_" + state.category; }
+      function storageKeyRound() { return "verseweave_round_v1_" + state.category; }
       const TURN_DURATION = 30;
 
       // =====================================================================
@@ -1732,6 +1781,7 @@
       const state = {
         started: false,
         lang: "en",
+        category: "classic",
         roundNumber: 0,
         mode: "race", // "race" | "coop"
         players: [
@@ -1797,7 +1847,7 @@
 
       function loadSeen() {
         try {
-          const raw = window.localStorage.getItem(STORAGE_KEY_SEEN);
+          const raw = window.localStorage.getItem(storageKeySeen());
           if (!raw) return [];
           const parsed = JSON.parse(raw);
           if (!Array.isArray(parsed)) return [];
@@ -1810,12 +1860,12 @@
       }
 
       function saveSeen(seen) {
-        try { window.localStorage.setItem(STORAGE_KEY_SEEN, JSON.stringify(seen)); } catch (e) {}
+        try { window.localStorage.setItem(storageKeySeen(), JSON.stringify(seen)); } catch (e) {}
       }
 
       function loadRound() {
         try {
-          const n = parseInt(window.localStorage.getItem(STORAGE_KEY_ROUND) || "0", 10);
+          const n = parseInt(window.localStorage.getItem(storageKeyRound()) || "0", 10);
           return Number.isNaN(n) ? 0 : n;
         } catch (e) {
           return 0;
@@ -1823,7 +1873,7 @@
       }
 
       function saveRound(num) {
-        try { window.localStorage.setItem(STORAGE_KEY_ROUND, String(num)); } catch (e) {}
+        try { window.localStorage.setItem(storageKeyRound(), String(num)); } catch (e) {}
       }
 
       function pickFreshVerses(count) {
@@ -1953,7 +2003,7 @@
         }
 
         els.guessInput.value = "";
-        setFeedback("Round " + state.roundNumber + ": Fresh NKJV verses! " + playerName(0) + " goes first.", "");
+        setFeedback("Round " + state.roundNumber + ": " + (state.category === "classic" ? "Fresh Classic puzzles! " : "Fresh NKJV verses! ") + playerName(0) + " goes first.", "");
         render();
         startTimer();
         applyPermissions();
@@ -1962,8 +2012,8 @@
 
       function render() {
         const liveBadge = online.connected ? '<span class="online-pill">LIVE</span>' : "";
-        els.roundLabel.innerHTML = T().round + " " + state.roundNumber + " • " + T().translation + liveBadge;
-        els.poolStatus.textContent = T().seenLabel(loadSeen().length, getPool().length);
+        els.roundLabel.innerHTML = (state.category === "classic" ? "Classic" : "Bible Challenge") + " • " + T().round + " " + state.roundNumber + liveBadge;
+        els.poolStatus.textContent = "Seen: " + loadSeen().length + " / " + getPool().length + (state.category === "classic" ? " puzzles" : " verses");
 
         // Mode toggle
         if (state.mode === "race") {
@@ -2517,6 +2567,7 @@
           type: "lobby",
           roomCode: online.roomCode,
           lang: state.lang,
+          category: state.category,
           expectedPlayers: online.expectedPlayers,
           players: state.players
         };
@@ -2528,6 +2579,7 @@
           state: {
             started: state.started,
             lang: state.lang,
+            category: state.category,
             roundNumber: state.roundNumber,
             mode: state.mode,
             players: state.players,
@@ -2576,11 +2628,13 @@
         const prevLang = state.lang;
         Object.keys(inc).forEach(function (k) { state[k] = inc[k]; });
         if (state.lang !== prevLang) applyLanguage();
+        setCategory(state.category || "classic");
         if (state.started) {
           els.onlineOverlay.style.display = "none";
         }
         const boardSig = JSON.stringify({
           r: inc.roundNumber,
+          cat: inc.category,
           m: inc.mode,
           p: inc.players,
           ap: inc.activePlayer,
@@ -2630,6 +2684,21 @@
         els.onlineOverlay.style.display = "flex";
         setStatus("");
       }
+
+      // Category selection. The host's selected collection is sent to every guest.
+      function setCategory(category) {
+        state.category = category === "bible" ? "bible" : "classic";
+        ["classic", "bible"].forEach(function (name) {
+          const button = document.getElementById("category-" + name);
+          if (button) { button.classList.toggle("active", state.category === name); button.setAttribute("aria-pressed", state.category === name ? "true" : "false"); }
+        });
+        const label = state.category === "classic" ? "Classic Word Puzzles" : "Bible Challenge";
+        const sub = document.getElementById("lobby-sub");
+        if (sub) sub.textContent = label + " · Choose solo, local pass-and-play, or online multiplayer.";
+      }
+      document.getElementById("category-classic").addEventListener("click", function () { setCategory("classic"); });
+      document.getElementById("category-bible").addEventListener("click", function () { setCategory("bible"); });
+      setCategory("classic");
 
       // Tabs
       els.tabHost.addEventListener("click", function () {
@@ -2740,7 +2809,7 @@
             const isFull = count >= expected;
             const title = isFull
               ? "All Players Joined! (" + count + "/" + expected + ")"
-              : nick + " joined your Chain Link room";
+              : nick + " joined your VerseWeave room";
             const body = isFull
               ? nick + " is in! Tap to return and start the game."
               : count + " / " + expected + " players in room " + online.roomCode;
@@ -2809,7 +2878,7 @@
               state.scores.push(0);
               online.conns[conn.peer] = { conn: conn, playerIndex: newIndex };
 
-              conn.send({ type: "joined", playerIndex: newIndex, roomCode: online.roomCode, lang: state.lang, expectedPlayers: online.expectedPlayers, players: state.players });
+              conn.send({ type: "joined", playerIndex: newIndex, roomCode: online.roomCode, lang: state.lang, category: state.category, expectedPlayers: online.expectedPlayers, players: state.players });
               renderWaitingRoom();
               broadcast(lobbySnapshot());
               notifyPlayerJoined(nick, state.players.length, online.expectedPlayers);
@@ -2898,6 +2967,8 @@
               online.playerIndex = msg.playerIndex;
               online.roomCode = msg.roomCode;
               state.lang = msg.lang || "en";
+              state.category = msg.category || "classic";
+              setCategory(state.category);
               applyLanguage();
               online.expectedPlayers = msg.expectedPlayers;
               state.players = msg.players;
@@ -2907,6 +2978,7 @@
             }
             if (msg.type === "lobby") {
               if (msg.lang && msg.lang !== state.lang) { state.lang = msg.lang; applyLanguage(); }
+              if (msg.category && msg.category !== state.category) setCategory(msg.category);
               online.expectedPlayers = msg.expectedPlayers;
               state.players = msg.players;
               renderWaitingRoom();
@@ -2983,7 +3055,7 @@
         saveSeen([]);
         state.roundNumber = 0;
         saveRound(0);
-        setFeedback("Seen verse history cleared! Starting fresh.", "");
+        setFeedback(state.category === "classic" ? "Classic puzzle history cleared! Starting fresh." : "Seen verse history cleared! Starting fresh.", "");
         startNewGame();
         publishState();
       });
