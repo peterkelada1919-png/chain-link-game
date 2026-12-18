@@ -1,0 +1,2044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Chain Link: NT Verses (NKJV) — Peter &amp; Christine</title>
+  <style>
+    :root {
+      --bg-top: #0b1120;
+      --bg-mid: #131c31;
+      --bg-bot: #0b1120;
+      --card-bg: rgba(15, 23, 42, 0.88);
+      --card-border: rgba(71, 85, 105, 0.55);
+      --p1: #38bdf8;
+      --p1-dark: #0284c7;
+      --p1-bg: rgba(14, 165, 233, 0.14);
+      --p2: #fb7185;
+      --p2-dark: #e11d48;
+      --p2-bg: rgba(244, 63, 94, 0.14);
+      --gold: #fbbf24;
+      --gold-bg: rgba(245, 158, 11, 0.14);
+      --gold-border: rgba(251, 191, 36, 0.42);
+      --emerald: #34d399;
+      --emerald-bg: rgba(16, 185, 129, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: linear-gradient(160deg, var(--bg-top) 0%, var(--bg-mid) 50%, var(--bg-bot) 100%);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+    }
+
+    /* Layout Wrapper */
+    .app {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 10px 10px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 8px 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #2563eb, #6366f1, #e11d48);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 0.98rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--gold);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-small {
+      appearance: none;
+      border: 1px solid var(--card-border);
+      background: rgba(30, 41, 59, 0.95);
+      color: #e2e8f0;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 7px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.08s ease, background-color 0.15s ease;
+    }
+
+    .btn-small:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .btn-small.primary {
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    /* Scoreboard & Mode Row */
+    .scoreboard {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 1fr;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .score-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .score-card.p1.active {
+      border-color: var(--p1);
+      background: rgba(14, 165, 233, 0.2);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+
+    .score-card.p2.active {
+      border-color: var(--p2);
+      background: rgba(244, 63, 94, 0.2);
+      box-shadow: 0 0 0 2px rgba(251, 113, 133, 0.25);
+    }
+
+    .score-name {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .score-name.p1 { color: var(--p1); }
+    .score-name.p2 { color: var(--p2); }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dot.p1 { background: var(--p1); }
+    .dot.p2 { background: var(--p2); }
+
+    .score-num-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      margin-top: 2px;
+    }
+
+    .score-num {
+      font-size: 1.3rem;
+      font-weight: 900;
+      line-height: 1;
+      color: #ffffff;
+    }
+
+    .score-label {
+      font-size: 0.65rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .mode-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .mode-toggle {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--card-border);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .mode-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 6px 4px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn.active-race {
+      background: #4f46e5;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.45);
+    }
+
+    .mode-btn.active-coop {
+      background: #059669;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.45);
+    }
+
+    .mode-sub {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      text-align: center;
+    }
+
+    /* Two-Column Verses Board */
+    .board {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      align-items: start;
+      flex: 1;
+    }
+
+    .column {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    }
+
+    .column.col-p1 {
+      border-color: rgba(56, 189, 248, 0.32);
+    }
+
+    .column.col-p2 {
+      border-color: rgba(251, 113, 133, 0.32);
+    }
+
+    .col-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 2px 2px 6px;
+      border-bottom: 1px solid rgba(71, 85, 105, 0.45);
+    }
+
+    .col-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .col-player {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .col-player.p1 { color: var(--p1); }
+    .col-player.p2 { color: var(--p2); }
+
+    .ref-badge {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: var(--gold);
+      background: var(--gold-bg);
+      border: 1px solid var(--gold-border);
+      border-radius: 999px;
+      padding: 2px 7px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .col-progress {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--muted);
+      flex-shrink: 0;
+      padding-top: 1px;
+    }
+
+    .chain-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Word Row */
+    .word-row {
+      appearance: none;
+      width: 100%;
+      min-height: 40px;
+      border-radius: 11px;
+      border: 1px solid rgba(71, 85, 105, 0.6);
+      background: rgba(30, 41, 59, 0.55);
+      padding: 6px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 2px;
+      cursor: default;
+      transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .word-row.interactive {
+      cursor: pointer;
+    }
+
+    .word-row.anchor {
+      background: rgba(30, 41, 59, 0.96);
+      border-color: rgba(251, 191, 36, 0.35);
+    }
+
+    .word-row.active-p1 {
+      border-color: var(--p1);
+      background: var(--p1-bg);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25), 0 6px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .word-row.active-p2 {
+      border-color: var(--p2);
+      background: var(--p2-bg);
+      box-shadow: 0 0 0 2px rgba(251, 113, 133, 0.25), 0 6px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .word-row.solved {
+      background: var(--emerald-bg);
+      border-color: rgba(52, 211, 153, 0.45);
+    }
+
+    .word-row.locked {
+      opacity: 0.72;
+    }
+
+    /* Letter Slots */
+    .letter-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: clamp(11px, 3.6vw, 20px);
+      height: clamp(20px, 5.2vw, 26px);
+      border-bottom: 2.5px solid #94a3b8;
+      font-size: clamp(0.7rem, 3vw, 0.98rem);
+      font-weight: 900;
+      line-height: 1;
+      text-transform: uppercase;
+      color: #f8fafc;
+      user-select: none;
+    }
+
+    .letter-slot.anchor-letter {
+      width: auto;
+      border-bottom-color: transparent;
+      padding: 0 1px;
+      color: #ffffff;
+      letter-spacing: 0.03em;
+    }
+
+    .letter-slot.revealed {
+      border-bottom-color: var(--emerald);
+      color: #ffffff;
+    }
+
+    .letter-slot.hinted {
+      border-bottom-color: var(--gold);
+      color: #fde68a;
+      animation: popIn 0.26s ease-out;
+    }
+
+    .letter-slot.empty-p1 {
+      border-bottom-color: var(--p1);
+      background: rgba(56, 189, 248, 0.12);
+      border-radius: 3px 3px 0 0;
+    }
+
+    .letter-slot.empty-p2 {
+      border-bottom-color: var(--p2);
+      background: rgba(251, 113, 133, 0.12);
+      border-radius: 3px 3px 0 0;
+    }
+
+    /* Feedback Toast Bar */
+    .feedback {
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid var(--card-border);
+      background: rgba(30, 41, 59, 0.78);
+      color: #e2e8f0;
+      transition: all 0.2s ease;
+    }
+
+    .feedback.success {
+      background: rgba(6, 78, 59, 0.75);
+      border-color: rgba(52, 211, 153, 0.55);
+      color: #a7f3d0;
+    }
+
+    .feedback.error {
+      background: rgba(136, 19, 55, 0.75);
+      border-color: rgba(251, 113, 133, 0.55);
+      color: #fecdd3;
+    }
+
+    .feedback.hint {
+      background: rgba(120, 53, 15, 0.7);
+      border-color: rgba(251, 191, 36, 0.55);
+      color: #fde68a;
+    }
+
+    /* Sticky Bottom Dock */
+    .dock {
+      position: sticky;
+      bottom: 8px;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(100, 116, 139, 0.7);
+      border-radius: 16px;
+      padding: 10px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    .dock-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .prompt-text {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--p1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .prompt-text.p2 { color: var(--p2); }
+    .prompt-text.coop { color: var(--emerald); }
+
+    .dock-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .timer-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      color: #e2e8f0;
+      transition: all 0.2s ease;
+    }
+
+    .timer-badge.warn {
+      background: rgba(120, 53, 15, 0.8);
+      border-color: rgba(251, 191, 36, 0.8);
+      color: #fde68a;
+    }
+
+    .timer-badge.urgent {
+      background: rgba(136, 19, 55, 0.9);
+      border-color: rgba(251, 113, 133, 0.95);
+      color: #fecdd3;
+      animation: pulseUrgent 0.65s ease-in-out infinite;
+    }
+
+    .turn-pill {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(56, 189, 248, 0.16);
+      color: #bae6fd;
+    }
+
+    .turn-pill.p2 {
+      border-color: rgba(251, 113, 133, 0.4);
+      background: rgba(251, 113, 133, 0.16);
+      color: #fecdd3;
+    }
+
+    .turn-pill.coop {
+      border-color: rgba(52, 211, 153, 0.4);
+      background: rgba(52, 211, 153, 0.16);
+      color: #a7f3d0;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: var(--p1);
+      transition: width 1s linear, background-color 0.25s ease;
+    }
+
+    .progress-fill.p2 { background: var(--p2); }
+    .progress-fill.coop { background: var(--emerald); }
+    .progress-fill.warn { background: var(--gold); }
+    .progress-fill.urgent { background: #f43f5e; }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .guess-input {
+      flex: 1;
+      min-width: 0;
+      background: #1e293b;
+      border: 2px solid #475569;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #ffffff;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .guess-input:focus {
+      border-color: var(--p1);
+    }
+
+    .guess-input.p2-focus:focus {
+      border-color: var(--p2);
+    }
+
+    .guess-input::placeholder {
+      color: #64748b;
+      letter-spacing: 0.06em;
+    }
+
+    .guess-input:disabled,
+    .btn-hint:disabled,
+    .btn-go:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-hint {
+      appearance: none;
+      border: none;
+      background: #f59e0b;
+      color: #0f172a;
+      font-size: 0.8rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      padding: 12px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35);
+      transition: transform 0.08s ease;
+    }
+
+    .btn-go {
+      appearance: none;
+      border: none;
+      background: linear-gradient(135deg, #0ea5e9, #4f46e5);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      padding: 12px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.4);
+      transition: transform 0.08s ease;
+    }
+
+    .btn-hint:active:not(:disabled),
+    .btn-go:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+
+    /* Footer */
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      padding: 2px 0 4px;
+    }
+
+    .link-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      text-decoration: underline;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 23, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: #0f172a;
+      border: 1px solid #475569;
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-card.center {
+      text-align: center;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .modal-close {
+      appearance: none;
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #1e293b;
+      color: #cbd5e1;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      font-size: 0.86rem;
+      line-height: 1.5;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .example-box {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--gold-border);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 0.78rem;
+      color: #fef3c7;
+    }
+
+    .example-ref {
+      color: var(--gold);
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .modal-btn {
+      appearance: none;
+      border: none;
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      margin-top: 14px;
+      background: linear-gradient(135deg, #10b981, #0d9488);
+      color: #ffffff;
+    }
+
+    .modal-btn.secondary {
+      margin-top: 8px;
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #cbd5e1;
+      font-size: 0.75rem;
+      padding: 10px;
+    }
+
+    .win-emoji {
+      font-size: 3rem;
+      margin-bottom: 6px;
+    }
+
+    .win-sub {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Animations */
+    @keyframes popIn {
+      0% { transform: scale(0.7); opacity: 0.25; }
+      70% { transform: scale(1.15); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .shake-anim {
+      animation: shake 0.36s ease-in-out;
+    }
+
+    @keyframes celebrateRow {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.04); background-color: rgba(52, 211, 153, 0.35); }
+      100% { transform: scale(1); }
+    }
+
+    .celebrate-row {
+      animation: celebrateRow 0.45s ease-out;
+    }
+
+    @keyframes pulseUrgent {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.06); opacity: 0.78; }
+    }
+
+    .online-overlay{position:fixed;inset:0;z-index:10000;background:linear-gradient(160deg,#0b1120,#131c31);display:flex;align-items:center;justify-content:center;padding:20px}
+    .online-card{width:min(100%,430px);background:#172238;border:1px solid #475569;border-radius:20px;padding:24px;box-shadow:0 20px 60px #0008;text-align:center}
+    .online-card h2{font-size:1.45rem;margin-bottom:8px}.online-card p{color:#cbd5e1;line-height:1.5;margin:8px 0 16px}
+    .online-card input{width:100%;padding:13px;border-radius:10px;border:1px solid #64748b;background:#0f172a;color:white;font-size:1rem;margin:7px 0;text-align:center;text-transform:uppercase}
+    .online-card button{width:100%;padding:13px;margin-top:9px;border:0;border-radius:10px;background:#0284c7;color:white;font-weight:800;font-size:1rem}
+    .online-card button.secondary{background:#334155}.online-status{font-size:.9rem;color:#fbbf24;min-height:24px;margin-top:12px}.online-room{font-size:2rem;letter-spacing:.2em;font-weight:900;color:#7dd3fc;padding:8px}
+    .online-pill{font-size:.72rem;color:#a7f3d0;border:1px solid #34d39966;border-radius:20px;padding:5px 8px;margin-left:5px}
+
+    /* Modern arcade polish: motion, depth, and responsive touch feedback */
+    :root {
+      --card-bg: rgba(15, 23, 42, 0.76);
+      --card-border: rgba(148, 163, 184, 0.22);
+    }
+    body {
+      position: relative;
+      isolation: isolate;
+      background: radial-gradient(ellipse at 12% 4%, rgba(37,99,235,.24), transparent 38%),
+                  radial-gradient(ellipse at 92% 22%, rgba(219,39,119,.17), transparent 34%),
+                  linear-gradient(145deg, #070b18 0%, #111b35 48%, #090f20 100%);
+      background-size: 140% 140%;
+      animation: ambientShift 18s ease-in-out infinite alternate;
+    }
+    body::before, body::after {
+      content: "";
+      position: fixed;
+      z-index: -1;
+      width:  min(65vw, 520px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      filter: blur(75px);
+      opacity: .16;
+      pointer-events: none;
+      animation: floatGlow 13s ease-in-out infinite alternate;
+    }
+    body::before { background: #2563eb; top: -22%; left: -24%; }
+    body::after { background: #db2777; right: -28%; bottom: -24%; animation-delay: -6s; }
+    .app { position: relative; }
+    .header, .score-card, .column, .dock, .feedback, .online-card, .modal-card {
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 14px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.045);
+    }
+    .header {
+      border-color: rgba(148,163,184,.28);
+      background: linear-gradient(120deg, rgba(30,41,59,.88), rgba(15,23,42,.76));
+      animation: slideDown .65s cubic-bezier(.2,.8,.2,1) both;
+    }
+    .brand-icon { animation: iconFloat 4s ease-in-out infinite; }
+    .brand-title { text-shadow: 0 0 22px rgba(125,211,252,.2); }
+    .score-card {
+      position: relative;
+      overflow: hidden;
+      border-color: rgba(148,163,184,.24);
+      transition: transform .28s cubic-bezier(.2,.8,.2,1), border-color .28s ease, box-shadow .28s ease, background .28s ease;
+    }
+    .score-card::after {
+      content: ""; position: absolute; inset: 0; opacity: 0;
+      background: linear-gradient(115deg, transparent 15%, rgba(255,255,255,.09) 48%, transparent 78%);
+      transform: translateX(-120%); transition: opacity .25s ease;
+    }
+    .score-card.active { transform: translateY(-3px) scale(1.025); }
+    .score-card.p1.active { box-shadow: 0 0 0 1px rgba(56,189,248,.25), 0 0 28px rgba(14,165,233,.22); }
+    .score-card.p2.active { box-shadow: 0 0 0 1px rgba(251,113,133,.25), 0 0 28px rgba(244,63,94,.2); }
+    .score-card.active::after { opacity: 1; animation: sheen 1.4s ease-in-out infinite; }
+    .score-num { transition: transform .25s ease, color .25s ease; }
+    .score-card.score-bump .score-num { animation: scoreBump .48s cubic-bezier(.2,.9,.25,1.4); color: var(--gold); }
+    .mode-toggle { box-shadow: inset 0 2px 8px rgba(0,0,0,.25); }
+    .mode-btn { transition: transform .2s ease, background .25s ease, color .25s ease, box-shadow .25s ease; }
+    .mode-btn:active { transform: scale(.94); }
+    .board { perspective: 1000px; }
+    .column {
+      border-radius: 19px;
+      background: linear-gradient(155deg, rgba(30,41,59,.82), rgba(10,17,34,.8));
+      transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+      animation: riseIn .65s cubic-bezier(.2,.8,.2,1) both;
+    }
+    .column:nth-child(2) { animation-delay: .1s; }
+    .column.col-p1 { box-shadow: inset 0 1px 0 rgba(56,189,248,.08), 0 12px 28px rgba(0,0,0,.24); }
+    .column.col-p2 { box-shadow: inset 0 1px 0 rgba(251,113,133,.08), 0 12px 28px rgba(0,0,0,.24); }
+    .word-row {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(145deg, rgba(51,65,85,.56), rgba(15,23,42,.68));
+      border-color: rgba(148,163,184,.22);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+      transition: transform .22s cubic-bezier(.2,.8,.2,1), border-color .22s ease, background .22s ease, box-shadow .22s ease;
+      animation: wordEnter .42s cubic-bezier(.2,.8,.2,1) both;
+    }
+    .word-row:nth-child(2) { animation-delay: .035s; }
+    .word-row:nth-child(3) { animation-delay: .07s; }
+    .word-row:nth-child(4) { animation-delay: .105s; }
+    .word-row:nth-child(5) { animation-delay: .14s; }
+    .word-row:nth-child(6) { animation-delay: .175s; }
+    .word-row:nth-child(7) { animation-delay: .21s; }
+    .word-row.interactive:active { transform: scale(.965); }
+    .word-row.active-p1 { box-shadow: 0 0 0 1px rgba(56,189,248,.22), 0 0 20px rgba(14,165,233,.16), inset 0 1px 0 rgba(255,255,255,.08); }
+    .word-row.active-p2 { box-shadow: 0 0 0 1px rgba(251,113,133,.22), 0 0 20px rgba(244,63,94,.15), inset 0 1px 0 rgba(255,255,255,.08); }
+    .word-row.solved { animation: solvedFlash .55s ease both; }
+    .letter-slot { transition: color .2s ease, border-color .2s ease, transform .2s ease; }
+    .feedback { border-color: rgba(148,163,184,.24); }
+    .feedback.success, .feedback.error, .feedback.hint { animation: toastPop .28s cubic-bezier(.2,.8,.2,1); }
+    .dock {
+      border-color: rgba(148,163,184,.32);
+      background: linear-gradient(145deg, rgba(30,41,59,.96), rgba(10,16,31,.96));
+      box-shadow: 0 18px 42px rgba(0,0,0,.42), 0 0 24px rgba(59,130,246,.08), inset 0 1px 0 rgba(255,255,255,.07);
+      transition: border-color .25s ease, box-shadow .25s ease;
+    }
+    .guess-input { background: rgba(15,23,42,.9); border-color: rgba(148,163,184,.38); transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
+    .guess-input:focus { box-shadow: 0 0 0 3px rgba(56,189,248,.14), 0 0 18px rgba(56,189,248,.12); transform: translateY(-1px); }
+    .btn-small, .btn-hint, .btn-go, .modal-btn, .online-card button {
+      position: relative; overflow: hidden;
+      transition: transform .18s ease, filter .2s ease, box-shadow .2s ease;
+    }
+    .btn-small:hover, .btn-hint:hover:not(:disabled), .btn-go:hover:not(:disabled), .modal-btn:hover, .online-card button:hover { filter: brightness(1.12); transform: translateY(-2px); }
+    .btn-go { background-size: 180% 180%; animation: buttonShimmer 5s ease infinite; }
+    .btn-hint:hover:not(:disabled) { box-shadow: 0 6px 18px rgba(245,158,11,.28); }
+    .turn-pill { animation: pillPulse 2.4s ease-in-out infinite; }
+    .timer-badge { box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+    .progress-track { height: 7px; background: rgba(2,6,23,.72); box-shadow: inset 0 1px 3px rgba(0,0,0,.4); }
+    .progress-fill { box-shadow: 0 0 12px currentColor; }
+    .modal-backdrop { opacity: 0; transition: opacity .22s ease; }
+    .modal-backdrop.open { opacity: 1; }
+    .modal-card { border-color: rgba(148,163,184,.3); background: linear-gradient(145deg, rgba(30,41,59,.98), rgba(10,16,31,.98)); animation: modalIn .35s cubic-bezier(.18,.9,.25,1.2) both; }
+    .win-emoji { display: inline-block; filter: drop-shadow(0 5px 14px rgba(251,191,36,.25)); animation: trophyDance 1.5s ease-in-out infinite; }
+    .online-overlay { background: radial-gradient(ellipse at 20% 10%, rgba(37,99,235,.25), transparent 45%), radial-gradient(ellipse at 90% 85%, rgba(219,39,119,.2), transparent 42%), linear-gradient(145deg,#070b18,#111b35 55%,#090f20); }
+    .online-card { border-color: rgba(148,163,184,.3); background: linear-gradient(145deg, rgba(30,41,59,.96), rgba(10,16,31,.96)); animation: modalIn .5s cubic-bezier(.18,.9,.25,1.2) both; }
+    .online-room { text-shadow: 0 0 24px rgba(125,211,252,.45); animation: codeGlow 2.4s ease-in-out infinite; }
+    @keyframes ambientShift { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
+    @keyframes floatGlow { from { transform: translate3d(0,0,0) scale(.9); } to { transform: translate3d(12vw,8vh,0) scale(1.15); } }
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes riseIn { from { opacity: 0; transform: translateY(18px) rotateX(3deg); } to { opacity: 1; transform: translateY(0) rotateX(0); } }
+    @keyframes wordEnter { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes iconFloat { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-3px) rotate(3deg); } }
+    @keyframes sheen { 0% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+    @keyframes scoreBump { 0% { transform: scale(1); } 45% { transform: scale(1.42) rotate(-4deg); } 100% { transform: scale(1); } }
+    @keyframes solvedFlash { 0% { transform: scale(.96); filter: brightness(1.7); } 55% { transform: scale(1.025); } 100% { transform: scale(1); filter: brightness(1); } }
+    @keyframes toastPop { from { opacity: .4; transform: translateY(5px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes pillPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(56,189,248,0); } 50% { box-shadow: 0 0 0 4px rgba(56,189,248,.07); } }
+    @keyframes buttonShimmer { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+    @keyframes modalIn { from { opacity: 0; transform: translateY(18px) scale(.94); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes trophyDance { 0%,100% { transform: rotate(-5deg) translateY(0); } 50% { transform: rotate(5deg) translateY(-7px); } }
+    @keyframes codeGlow { 0%,100% { text-shadow: 0 0 12px rgba(125,211,252,.2); } 50% { text-shadow: 0 0 28px rgba(125,211,252,.65); } }
+    @media (hover: hover) {
+      .word-row.interactive:hover { transform: translateY(-2px); border-color: rgba(125,211,252,.65); }
+      .column:hover { box-shadow: 0 18px 38px rgba(0,0,0,.3); }
+    }
+    @media (max-width: 380px) {
+      .app { padding-left: 7px; padding-right: 7px; gap: 8px; }
+      .column { padding: 6px; }
+      .word-row { min-height: 38px; }
+      .dock { padding: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="online-overlay" id="online-overlay">
+    <div class="online-card">
+      <div style="font-size:2rem">🔗</div><h2>Play Together Online</h2>
+      <p>Connect Peter’s Samsung and Christine’s iPhone for a live shared game. Keep this page open on both phones.</p>
+      <button id="online-create">Create a Game</button>
+      <div id="online-created" hidden><p>Have Christine enter this room code on her phone:</p><div class="online-room" id="online-code">------</div></div>
+      <p style="margin:16px 0 4px">— or join a game —</p>
+      <input id="online-join-code" maxlength="6" placeholder="ENTER 6-DIGIT CODE" inputmode="numeric">
+      <button class="secondary" id="online-join">Join Game</button>
+      <div class="online-status" id="online-status">Choose Create or Join to begin.</div>
+    </div>
+  </div>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">Chain Link: NT Verses</div>
+          <div class="brand-sub" id="round-label">Round 1 • NKJV</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn-small" id="btn-rules">? Rules</button>
+        <button type="button" class="btn-small primary" id="btn-new-game">↻ New Game</button>
+      </div>
+    </header>
+
+    <!-- Scoreboard & Mode Switch -->
+    <section class="scoreboard">
+      <div class="score-card p1" id="card-p1">
+        <div class="score-name p1"><span class="dot p1"></span>Peter</div>
+        <div class="score-num-wrap">
+          <span class="score-num" id="score-p1">0</span>
+          <span class="score-label">wins</span>
+        </div>
+      </div>
+
+      <div class="mode-center">
+        <div class="mode-toggle">
+          <button type="button" class="mode-btn active-race" id="mode-race">Race</button>
+          <button type="button" class="mode-btn" id="mode-coop">Co-op</button>
+        </div>
+        <div class="mode-sub" id="mode-sub">Peter vs Christine</div>
+      </div>
+
+      <div class="score-card p2" id="card-p2">
+        <div class="score-name p2"><span class="dot p2"></span>Christine</div>
+        <div class="score-num-wrap">
+          <span class="score-num" id="score-p2">0</span>
+          <span class="score-label">wins</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Two-Column Verse Board -->
+    <main class="board">
+      <div class="column col-p1">
+        <div class="col-header">
+          <div class="col-title-wrap">
+            <div class="col-player p1" id="col-0-title"><span class="dot p1"></span>Peter</div>
+            <span class="ref-badge" id="col-0-ref">—</span>
+          </div>
+          <div class="col-progress" id="col-0-progress">2/7</div>
+        </div>
+        <div class="chain-list" id="chain-0"></div>
+      </div>
+
+      <div class="column col-p2">
+        <div class="col-header">
+          <div class="col-title-wrap">
+            <div class="col-player p2" id="col-1-title"><span class="dot p2"></span>Christine</div>
+            <span class="ref-badge" id="col-1-ref">—</span>
+          </div>
+          <div class="col-progress" id="col-1-progress">2/7</div>
+        </div>
+        <div class="chain-list" id="chain-1"></div>
+      </div>
+    </main>
+
+    <!-- Feedback Toast Banner -->
+    <div class="feedback" id="feedback-bar">Loading verses...</div>
+
+    <!-- Bottom Input Dock -->
+    <section class="dock">
+      <div class="dock-top">
+        <span class="prompt-text" id="active-prompt">Guessing...</span>
+        <div class="dock-badges">
+          <span class="timer-badge" id="timer-badge">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <span id="timer-text">30s</span>
+          </span>
+          <span class="turn-pill" id="turn-pill">Peter's Turn</span>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="timer-bar"></div>
+      </div>
+
+      <form class="input-row" id="guess-form" autocomplete="off">
+        <input
+          id="guess-input"
+          class="guess-input"
+          type="text"
+          inputmode="text"
+          autocapitalize="characters"
+          autocomplete="off"
+          autocorrect="off"
+          spellcheck="false"
+          placeholder="TYPE WORD..."
+        />
+        <button type="button" class="btn-hint" id="btn-hint">Hint</button>
+        <button type="submit" class="btn-go" id="btn-go">Go</button>
+      </form>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <span id="pool-status">Seen: 0 / 32 verses</span>
+      <span>•</span>
+      <button type="button" class="link-btn" id="btn-reset-history">Reset Seen History</button>
+    </footer>
+  </div>
+
+  <!-- Rules Modal -->
+  <div class="modal-backdrop" id="rules-modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title">How to Play</h2>
+        <button type="button" class="modal-close" id="btn-close-rules">✕</button>
+      </div>
+      <div class="modal-body">
+        <p>Each column is a <strong>7-word New Testament (NKJV)</strong> verse phrase with its reference shown in gold at the top. Words <strong>1 (top)</strong> and <strong>7 (bottom)</strong> are shown as anchors.</p>
+        <div class="example-box">
+          <div class="example-ref">John 3:16 (NKJV)</div>
+          <div>FOR → <strong>GOD → SO → LOVED → THE → WORLD</strong> → THAT</div>
+        </div>
+        <p><strong>Race Mode:</strong> Peter solves the left verse, Christine solves the right verse. You have <strong>30 seconds</strong> per turn. A <strong>Hint</strong>, <strong>wrong guess</strong>, or <strong>timeout</strong> reveals the next letter and skips the turn to the other player.</p>
+        <p><strong>Co-op Mode:</strong> Work together on both verses! Tap either column's next blank word to solve it. Hints, wrong guesses, and timeouts reveal a letter without skipping turns.</p>
+      </div>
+      <button type="button" class="modal-btn" id="btn-rules-ok">Let's Play!</button>
+    </div>
+  </div>
+
+  <!-- Win Modal -->
+  <div class="modal-backdrop" id="win-modal">
+    <div class="modal-card center">
+      <div class="win-emoji" id="win-emoji">🏆</div>
+      <h2 class="modal-title" id="win-title">Peter Wins!</h2>
+      <p class="win-sub" id="win-subtitle">Completed all 7 words first!</p>
+      <button type="button" class="modal-btn" id="btn-win-next">New Game →</button>
+      <button type="button" class="modal-btn secondary" id="btn-win-close">View Completed Board</button>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      // =====================================================================
+      // 1. 32 NEW TESTAMENT (NKJV) 7-WORD VERSE PHRASES
+      // =====================================================================
+      const CHAIN_POOL = [
+        { ref: "John 3:16", words: ["FOR", "GOD", "SO", "LOVED", "THE", "WORLD", "THAT"] },
+        { ref: "Philippians 4:13", words: ["I", "CAN", "DO", "ALL", "THINGS", "THROUGH", "CHRIST"] },
+        { ref: "John 14:6", words: ["I", "AM", "THE", "WAY", "THE", "TRUTH", "LIFE"] },
+        { ref: "Matthew 5:14", words: ["YOU", "ARE", "THE", "LIGHT", "OF", "THE", "WORLD"] },
+        { ref: "Matthew 11:28", words: ["COME", "TO", "ME", "ALL", "YOU", "WHO", "LABOR"] },
+        { ref: "Matthew 28:20", words: ["I", "AM", "WITH", "YOU", "ALWAYS", "EVEN", "NOW"] },
+        { ref: "Luke 1:37", words: ["WITH", "GOD", "NOTHING", "WILL", "BE", "EVER", "IMPOSSIBLE"] },
+        { ref: "John 1:1", words: ["IN", "THE", "BEGINNING", "WAS", "THE", "WORD", "GOD"] },
+        { ref: "John 8:32", words: ["AND", "YOU", "SHALL", "KNOW", "THE", "TRUTH", "FREE"] },
+        { ref: "John 10:11", words: ["I", "AM", "THE", "GOOD", "SHEPHERD", "GIVES", "LIFE"] },
+        { ref: "John 11:25", words: ["I", "AM", "THE", "RESURRECTION", "AND", "THE", "LIFE"] },
+        { ref: "John 15:5", words: ["I", "AM", "THE", "VINE", "YOU", "ARE", "BRANCHES"] },
+        { ref: "Romans 8:28", words: ["ALL", "THINGS", "WORK", "TOGETHER", "FOR", "THE", "GOOD"] },
+        { ref: "Romans 8:31", words: ["IF", "GOD", "IS", "FOR", "US", "WHO", "AGAINST"] },
+        { ref: "Romans 10:9", words: ["IF", "YOU", "CONFESS", "WITH", "YOUR", "MOUTH", "LORD"] },
+        { ref: "Romans 12:12", words: ["REJOICING", "IN", "HOPE", "PATIENT", "IN", "TRIBULATION", "PRAYER"] },
+        { ref: "1 Corinthians 13:4", words: ["LOVE", "SUFFERS", "LONG", "AND", "IS", "VERY", "KIND"] },
+        { ref: "1 Corinthians 13:13", words: ["AND", "NOW", "ABIDE", "FAITH", "HOPE", "AND", "LOVE"] },
+        { ref: "1 Corinthians 16:14", words: ["LET", "ALL", "THAT", "YOU", "DO", "WITH", "LOVE"] },
+        { ref: "2 Corinthians 5:7", words: ["FOR", "WE", "WALK", "BY", "FAITH", "NOT", "SIGHT"] },
+        { ref: "Galatians 5:22", words: ["BUT", "THE", "FRUIT", "OF", "THE", "SPIRIT", "LOVE"] },
+        { ref: "Ephesians 2:8", words: ["FOR", "BY", "GRACE", "YOU", "HAVE", "BEEN", "SAVED"] },
+        { ref: "Ephesians 4:32", words: ["AND", "BE", "KIND", "TO", "ONE", "ANOTHER", "TENDERHEARTED"] },
+        { ref: "Philippians 4:4", words: ["REJOICE", "IN", "THE", "LORD", "ALWAYS", "AGAIN", "REJOICE"] },
+        { ref: "Philippians 4:6", words: ["BE", "ANXIOUS", "FOR", "NOTHING", "BUT", "IN", "PRAYER"] },
+        { ref: "Colossians 3:23", words: ["WHATEVER", "YOU", "DO", "DO", "IT", "HEARTILY", "LORD"] },
+        { ref: "1 Thessalonians 5:16", words: ["REJOICE", "ALWAYS", "PRAY", "WITHOUT", "CEASING", "IN", "EVERYTHING"] },
+        { ref: "2 Timothy 1:7", words: ["FOR", "GOD", "HAS", "NOT", "GIVEN", "US", "FEAR"] },
+        { ref: "Hebrews 11:1", words: ["NOW", "FAITH", "IS", "THE", "SUBSTANCE", "OF", "THINGS"] },
+        { ref: "Hebrews 13:8", words: ["JESUS", "CHRIST", "IS", "THE", "SAME", "YESTERDAY", "TODAY"] },
+        { ref: "James 1:5", words: ["IF", "ANY", "OF", "YOU", "LACKS", "WISDOM", "ASK"] },
+        { ref: "1 Peter 5:7", words: ["CASTING", "ALL", "YOUR", "CARE", "UPON", "HIM", "CARES"] }
+      ];
+
+      const STORAGE_KEY_SEEN = "chainlink_nkjv_seen_v1";
+      const STORAGE_KEY_ROUND = "chainlink_nkjv_round_v1";
+      const TURN_DURATION = 30;
+
+      // =====================================================================
+      // 2. DOM REFERENCES
+      // =====================================================================
+      const els = {
+        roundLabel: document.getElementById("round-label"),
+        poolStatus: document.getElementById("pool-status"),
+        btnResetHistory: document.getElementById("btn-reset-history"),
+        btnRules: document.getElementById("btn-rules"),
+        btnNewGame: document.getElementById("btn-new-game"),
+        cardP1: document.getElementById("card-p1"),
+        cardP2: document.getElementById("card-p2"),
+        scoreP1: document.getElementById("score-p1"),
+        scoreP2: document.getElementById("score-p2"),
+        modeRace: document.getElementById("mode-race"),
+        modeCoop: document.getElementById("mode-coop"),
+        modeSub: document.getElementById("mode-sub"),
+        col0Title: document.getElementById("col-0-title"),
+        col1Title: document.getElementById("col-1-title"),
+        col0Ref: document.getElementById("col-0-ref"),
+        col1Ref: document.getElementById("col-1-ref"),
+        col0Progress: document.getElementById("col-0-progress"),
+        col1Progress: document.getElementById("col-1-progress"),
+        chain0: document.getElementById("chain-0"),
+        chain1: document.getElementById("chain-1"),
+        feedbackBar: document.getElementById("feedback-bar"),
+        activePrompt: document.getElementById("active-prompt"),
+        timerBadge: document.getElementById("timer-badge"),
+        timerText: document.getElementById("timer-text"),
+        timerBar: document.getElementById("timer-bar"),
+        turnPill: document.getElementById("turn-pill"),
+        guessForm: document.getElementById("guess-form"),
+        guessInput: document.getElementById("guess-input"),
+        btnHint: document.getElementById("btn-hint"),
+        btnGo: document.getElementById("btn-go"),
+        rulesModal: document.getElementById("rules-modal"),
+        btnCloseRules: document.getElementById("btn-close-rules"),
+        btnRulesOk: document.getElementById("btn-rules-ok"),
+        winModal: document.getElementById("win-modal"),
+        winEmoji: document.getElementById("win-emoji"),
+        winTitle: document.getElementById("win-title"),
+        winSubtitle: document.getElementById("win-subtitle"),
+        btnWinNext: document.getElementById("btn-win-next"),
+        btnWinClose: document.getElementById("btn-win-close"),
+        confettiCanvas: document.getElementById("confetti-canvas")
+      };
+
+      // =====================================================================
+      // 3. GAME STATE
+      // =====================================================================
+      const state = {
+        roundNumber: 0,
+        mode: "race", // "race" | "coop"
+        activePlayer: 0, // 0 = Peter, 1 = Christine
+        activeCol: 0, // 0 = left, 1 = right
+        scores: [0, 0],
+        currentChains: [[], []],
+        currentRefs: ["", ""],
+        revealed: [[], []],
+        hinted: [[], []],
+        solved: [[], []],
+        roundOver: false,
+        timeLeft: TURN_DURATION,
+        timerId: null
+      };
+
+      // =====================================================================
+      // 4. STORAGE & SHUFFLE HELPERS
+      // =====================================================================
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function loadSeen() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY_SEEN);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          return parsed.filter(function (n) {
+            return Number.isInteger(n) && n >= 0 && n < CHAIN_POOL.length;
+          });
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveSeen(seen) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY_SEEN, JSON.stringify(seen));
+        } catch (e) {
+          // Ignore storage errors safely
+        }
+      }
+
+      function loadRound() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY_ROUND);
+          const n = parseInt(raw || "0", 10);
+          return Number.isNaN(n) ? 0 : n;
+        } catch (e) {
+          return 0;
+        }
+      }
+
+      function saveRound(num) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY_ROUND, String(num));
+        } catch (e) {
+          // Ignore storage errors safely
+        }
+      }
+
+      function pickFreshPair() {
+        let seen = loadSeen();
+        let unseen = [];
+        for (let i = 0; i < CHAIN_POOL.length; i++) {
+          if (seen.indexOf(i) === -1) unseen.push(i);
+        }
+        if (unseen.length < 2) {
+          seen = [];
+          unseen = [];
+          for (let i = 0; i < CHAIN_POOL.length; i++) unseen.push(i);
+        }
+        const shuffled = shuffle(unseen);
+        const pair = [shuffled[0], shuffled[1]];
+        seen.push(pair[0], pair[1]);
+        saveSeen(seen);
+        return pair;
+      }
+
+      // =====================================================================
+      // 5. UTILITY HELPERS
+      // =====================================================================
+      function playerName(idx) {
+        return idx === 0 ? "Peter" : "Christine";
+      }
+
+      function getNextUnsolvedRow(col) {
+        return state.solved[col].findIndex(function (done) {
+          return !done;
+        });
+      }
+
+      function setFeedback(text, kind) {
+        els.feedbackBar.textContent = text;
+        els.feedbackBar.className = "feedback" + (kind ? " " + kind : "");
+      }
+
+      function focusInput() {
+        if (state.roundOver) return;
+        setTimeout(function () {
+          try {
+            els.guessInput.focus({ preventScroll: true });
+          } catch (e) {
+            try { els.guessInput.focus(); } catch (err) {}
+          }
+        }, 50);
+      }
+
+      // =====================================================================
+      // 6. 30-SECOND COUNTDOWN TIMER
+      // =====================================================================
+      function updateTimerUI() {
+        const t = Math.max(0, state.timeLeft);
+        const pct = (t / TURN_DURATION) * 100;
+        els.timerText.textContent = t + "s";
+        els.timerBar.style.width = pct + "%";
+
+        els.timerBadge.className = "timer-badge";
+        els.timerBar.className = "progress-fill";
+
+        if (state.roundOver) {
+          els.timerBar.classList.add("coop");
+          return;
+        }
+
+        if (t <= 5) {
+          els.timerBadge.classList.add("urgent");
+          els.timerBar.classList.add("urgent");
+        } else if (t <= 10) {
+          els.timerBadge.classList.add("warn");
+          els.timerBar.classList.add("warn");
+        } else if (state.mode === "coop") {
+          els.timerBar.classList.add("coop");
+        } else if (state.activePlayer === 1) {
+          els.timerBar.classList.add("p2");
+        }
+      }
+
+      function stopTimer() {
+        if (state.timerId !== null) {
+          clearInterval(state.timerId);
+          state.timerId = null;
+        }
+      }
+
+      function startTimer() {
+        stopTimer();
+        state.timeLeft = TURN_DURATION;
+        updateTimerUI();
+        if (state.roundOver) return;
+
+        state.timerId = setInterval(function () {
+          if (state.roundOver) {
+            stopTimer();
+            return;
+          }
+          state.timeLeft -= 1;
+          updateTimerUI();
+          if (state.timeLeft <= 0) {
+            stopTimer();
+            revealNextLetter("timeout");
+          }
+        }, 1000);
+      }
+
+      // =====================================================================
+      // 7. NEW GAME & RENDER
+      // =====================================================================
+      function startNewGame() {
+        stopTimer();
+        const pair = pickFreshPair();
+        state.currentChains = [
+          CHAIN_POOL[pair[0]].words.slice(),
+          CHAIN_POOL[pair[1]].words.slice()
+        ];
+        state.currentRefs = [CHAIN_POOL[pair[0]].ref, CHAIN_POOL[pair[1]].ref];
+        state.roundNumber += 1;
+        saveRound(state.roundNumber);
+
+        state.roundOver = false;
+        state.activePlayer = 0;
+        state.activeCol = 0;
+
+        for (let c = 0; c < 2; c++) {
+          const words = state.currentChains[c];
+          const last = words.length - 1;
+          state.revealed[c] = words.map(function (w, r) {
+            return r === 0 || r === last ? w.length : 0;
+          });
+          state.hinted[c] = words.map(function (w) {
+            return new Array(w.length).fill(false);
+          });
+          state.solved[c] = words.map(function (_, r) {
+            return r === 0 || r === last;
+          });
+        }
+
+        els.guessInput.value = "";
+        setFeedback("Round " + state.roundNumber + ": Fresh NKJV verses! Peter goes first.", "");
+        render();
+        startTimer();
+        focusInput();
+      }
+
+      function render() {
+        els.roundLabel.textContent = "Round " + state.roundNumber + " • NKJV";
+        els.poolStatus.textContent = "Seen: " + loadSeen().length + " / " + CHAIN_POOL.length + " verses";
+
+        els.scoreP1.textContent = state.scores[0];
+        els.scoreP2.textContent = state.scores[1];
+        els.col0Ref.textContent = state.currentRefs[0] || "—";
+        els.col1Ref.textContent = state.currentRefs[1] || "—";
+
+        // Mode toggle styling
+        if (state.mode === "race") {
+          els.modeRace.className = "mode-btn active-race";
+          els.modeCoop.className = "mode-btn";
+          els.modeSub.textContent = "Peter vs Christine";
+          els.col0Title.innerHTML = '<span class="dot p1"></span>Peter';
+          els.col1Title.innerHTML = '<span class="dot p2"></span>Christine';
+        } else {
+          els.modeRace.className = "mode-btn";
+          els.modeCoop.className = "mode-btn active-coop";
+          els.modeSub.textContent = "Teamwork Mode";
+          els.col0Title.innerHTML = '<span class="dot p1"></span>Verse A';
+          els.col1Title.innerHTML = '<span class="dot p2"></span>Verse B';
+        }
+
+        // Active score card highlight
+        els.cardP1.className = "score-card p1" + (!state.roundOver && state.mode === "race" && state.activePlayer === 0 ? " active" : "");
+        els.cardP2.className = "score-card p2" + (!state.roundOver && state.mode === "race" && state.activePlayer === 1 ? " active" : "");
+
+        // Render both columns
+        for (let c = 0; c < 2; c++) {
+          const listEl = c === 0 ? els.chain0 : els.chain1;
+          const progEl = c === 0 ? els.col0Progress : els.col1Progress;
+          const words = state.currentChains[c];
+          const nextRow = getNextUnsolvedRow(c);
+          const solvedCount = state.solved[c].filter(Boolean).length;
+
+          progEl.textContent = solvedCount + "/" + words.length;
+          listEl.innerHTML = "";
+
+          words.forEach(function (word, r) {
+            const isAnchor = r === 0 || r === words.length - 1;
+            const isSolved = state.solved[c][r];
+            const isTarget = !state.roundOver && c === state.activeCol && r === nextRow;
+            const revCount = state.revealed[c][r];
+
+            const rowBtn = document.createElement("button");
+            rowBtn.type = "button";
+            rowBtn.className = "word-row";
+
+            if (isTarget) {
+              rowBtn.classList.add(c === 0 ? "active-p1" : "active-p2", "interactive");
+            } else if (isAnchor) {
+              rowBtn.classList.add("anchor");
+            } else if (isSolved) {
+              rowBtn.classList.add("solved");
+            } else {
+              rowBtn.classList.add("locked");
+            }
+
+            if (!state.roundOver && r === nextRow) {
+              rowBtn.classList.add("interactive");
+              rowBtn.addEventListener("click", function () {
+                if (state.mode === "coop" || state.activePlayer === c) {
+                  state.activeCol = c;
+                  if(online.connected && !online.host){sendOnline({type:"selectCol",col:c});}
+                  render(); focusInput(); publish();
+                } else {
+                  setFeedback("It's " + playerName(state.activePlayer) + "'s turn in Race Mode!", "");
+                }
+              });
+            } else {
+              rowBtn.disabled = true;
+            }
+
+            for (let i = 0; i < word.length; i++) {
+              const slot = document.createElement("span");
+              slot.className = "letter-slot";
+              if (isAnchor) {
+                slot.classList.add("anchor-letter");
+                slot.textContent = word[i];
+              } else if (i < revCount) {
+                slot.textContent = word[i];
+                slot.classList.add(state.hinted[c][r][i] ? "hinted" : "revealed");
+              } else {
+                slot.textContent = "";
+                if (isTarget) {
+                  slot.classList.add(c === 0 ? "empty-p1" : "empty-p2");
+                }
+              }
+              rowBtn.appendChild(slot);
+            }
+
+            listEl.appendChild(rowBtn);
+          });
+        }
+
+        // Bottom dock prompt & turn pill
+        if (state.roundOver) {
+          els.activePrompt.textContent = "Round complete! Tap New Game.";
+          els.activePrompt.className = "prompt-text coop";
+          els.turnPill.textContent = "Finished";
+          els.turnPill.className = "turn-pill coop";
+          els.guessInput.disabled = true;
+          els.btnHint.disabled = true;
+          els.btnGo.disabled = true;
+        } else {
+          els.guessInput.disabled = false;
+          els.btnHint.disabled = false;
+          els.btnGo.disabled = false;
+
+          const nextRow = getNextUnsolvedRow(state.activeCol);
+          const word = nextRow !== -1 ? state.currentChains[state.activeCol][nextRow] : "";
+          const prevWord = nextRow > 0 ? state.currentChains[state.activeCol][nextRow - 1] : "";
+
+          els.activePrompt.textContent = word
+            ? prevWord + " → " + "_".repeat(word.length) + " (" + word.length + " letters)"
+            : "All solved!";
+
+          if (state.mode === "coop") {
+            els.activePrompt.className = "prompt-text coop";
+            els.turnPill.textContent = "Co-op";
+            els.turnPill.className = "turn-pill coop";
+            els.guessInput.className = "guess-input";
+          } else if (state.activePlayer === 0) {
+            els.activePrompt.className = "prompt-text";
+            els.turnPill.textContent = "Peter's Turn";
+            els.turnPill.className = "turn-pill";
+            els.guessInput.className = "guess-input";
+          } else {
+            els.activePrompt.className = "prompt-text p2";
+            els.turnPill.textContent = "Christine's Turn";
+            els.turnPill.className = "turn-pill p2";
+            els.guessInput.className = "guess-input p2-focus";
+          }
+        }
+      }
+
+      // =====================================================================
+      // 8. SHARED HINT / WRONG-GUESS / TIMEOUT HELPER
+      // =====================================================================
+      function revealNextLetter(reason) {
+        if (state.roundOver) return;
+        const col = state.activeCol;
+        const row = getNextUnsolvedRow(col);
+        if (row === -1) return;
+
+        const target = state.currentChains[col][row];
+        const idx = state.revealed[col][row];
+        if (idx >= target.length) return;
+
+        state.hinted[col][row][idx] = true;
+        state.revealed[col][row] = idx + 1;
+        const letter = target[idx];
+        const wordDone = state.revealed[col][row] === target.length;
+
+        if (wordDone) {
+          state.solved[col][row] = true;
+        }
+
+        const colDone = getNextUnsolvedRow(col) === -1;
+        const otherDone = getNextUnsolvedRow(1 - col) === -1;
+
+        if (state.mode === "race" && colDone) {
+          stopTimer();
+          state.scores[col] += 1;
+          state.roundOver = true;
+          render();
+          updateTimerUI();
+          launchConfetti();
+          openWinModal(playerName(col) + " Wins!", "Completed " + state.currentRefs[col] + "!", "🏆");
+          return;
+        }
+
+        if (state.mode === "coop" && colDone && otherDone) {
+          stopTimer();
+          state.scores[0] += 1;
+          state.scores[1] += 1;
+          state.roundOver = true;
+          render();
+          updateTimerUI();
+          launchConfetti();
+          openWinModal("Team Victory!", "Peter & Christine solved both verses!", "🥳");
+          return;
+        }
+
+        if (state.mode === "race") {
+          state.activePlayer = 1 - state.activePlayer;
+          if (getNextUnsolvedRow(state.activePlayer) !== -1) {
+            state.activeCol = state.activePlayer;
+          }
+          const nextName = playerName(state.activePlayer);
+          if (reason === "wrong") {
+            setFeedback(
+              (wordDone ? 'Wrong! Revealed "' + target + '"' : 'Wrong! Revealed "' + letter + '"') +
+                " — turn skipped to " + nextName + ".",
+              "error"
+            );
+          } else if (reason === "timeout") {
+            setFeedback(
+              (wordDone ? 'Time\'s up! Revealed "' + target + '"' : 'Time\'s up! Revealed "' + letter + '"') +
+                " — turn skipped to " + nextName + ".",
+              "error"
+            );
+          } else {
+            setFeedback(
+              (wordDone ? 'Hint revealed "' + target + '"!' : 'Hint used ("' + letter + '")!') +
+                " Turn skipped to " + nextName + ".",
+              "hint"
+            );
+          }
+        } else {
+          if (colDone && !otherDone) {
+            state.activeCol = 1 - col;
+          }
+          if (reason === "wrong") {
+            setFeedback(wordDone ? 'Wrong! Revealed "' + target + '".' : 'Wrong! Revealed "' + letter + '".', "error");
+          } else if (reason === "timeout") {
+            setFeedback(wordDone ? 'Time\'s up! Revealed "' + target + '".' : 'Time\'s up! Revealed "' + letter + '".', "error");
+          } else {
+            setFeedback(wordDone ? 'Hint revealed "' + target + '"!' : 'Hint used ("' + letter + '")!', "hint");
+          }
+        }
+
+        render();
+        startTimer();
+        focusInput();
+      }
+
+      // =====================================================================
+      // 9. GUESS SUBMISSION
+      // =====================================================================
+      function handleGuessSubmit(e) {
+        e.preventDefault();
+        if (state.roundOver) return;
+
+        const guess = els.guessInput.value.trim().toUpperCase().replace(/[^A-Z]/g, "");
+        if (!guess) {
+          setFeedback("Type a word first!", "");
+          focusInput();
+          return;
+        }
+
+        const col = state.activeCol;
+        const row = getNextUnsolvedRow(col);
+        if (row === -1) return;
+
+        const target = state.currentChains[col][row];
+        if (guess === target) {
+          state.revealed[col][row] = target.length;
+          state.solved[col][row] = true;
+          els.guessInput.value = "";
+
+          const colDone = getNextUnsolvedRow(col) === -1;
+          const otherDone = getNextUnsolvedRow(1 - col) === -1;
+
+          render();
+
+          const listEl = col === 0 ? els.chain0 : els.chain1;
+          if (listEl.children[row]) {
+            listEl.children[row].classList.add("celebrate-row");
+          }
+
+          if (state.mode === "race" && colDone) {
+            stopTimer();
+            state.scores[col] += 1;
+            state.roundOver = true;
+            render();
+            updateTimerUI();
+            launchConfetti();
+            openWinModal(playerName(col) + " Wins!", "Completed " + state.currentRefs[col] + " first!", "🏆");
+            return;
+          }
+
+          if (state.mode === "coop" && colDone && otherDone) {
+            stopTimer();
+            state.scores[0] += 1;
+            state.scores[1] += 1;
+            state.roundOver = true;
+            render();
+            updateTimerUI();
+            launchConfetti();
+            openWinModal("Team Victory!", "Peter & Christine solved both verses!", "🥳");
+            return;
+          }
+
+          if (state.mode === "coop" && colDone && !otherDone) {
+            state.activeCol = 1 - col;
+            render();
+          }
+
+          setFeedback('Nice! "' + target + '" is correct!', "success");
+          startTimer();
+          focusInput();
+        } else {
+          const listEl = col === 0 ? els.chain0 : els.chain1;
+          if (listEl.children[row]) {
+            listEl.children[row].classList.remove("shake-anim");
+            void listEl.children[row].offsetWidth;
+            listEl.children[row].classList.add("shake-anim");
+          }
+          els.guessInput.classList.remove("shake-anim");
+          void els.guessInput.offsetWidth;
+          els.guessInput.classList.add("shake-anim");
+          els.guessInput.value = "";
+          revealNextLetter("wrong");
+        }
+      }
+
+      // =====================================================================
+      // 10. MODALS & CONFETTI
+      // =====================================================================
+      function openWinModal(title, subtitle, emoji) {
+        els.winTitle.textContent = title;
+        els.winSubtitle.textContent = subtitle;
+        els.winEmoji.textContent = emoji;
+        els.winModal.classList.add("open");
+      }
+
+      function closeWinModal() {
+        els.winModal.classList.remove("open");
+      }
+
+      let particles = [];
+      let confettiActive = false;
+
+      function resizeCanvas() {
+        els.confettiCanvas.width = window.innerWidth;
+        els.confettiCanvas.height = window.innerHeight;
+      }
+
+      function launchConfetti() {
+        resizeCanvas();
+        const colors = ["#38bdf8", "#818cf8", "#fb7185", "#fbbf24", "#34d399", "#f472b6"];
+        particles = [];
+        for (let i = 0; i < 110; i++) {
+          particles.push({
+            x: Math.random() * els.confettiCanvas.width,
+            y: -20 - Math.random() * 180,
+            w: 6 + Math.random() * 7,
+            h: 8 + Math.random() * 9,
+            c: colors[Math.floor(Math.random() * colors.length)],
+            vx: (Math.random() - 0.5) * 4,
+            vy: 3 + Math.random() * 4,
+            rot: Math.random() * 360,
+            vr: (Math.random() - 0.5) * 10,
+            a: 1
+          });
+        }
+        if (!confettiActive) {
+          confettiActive = true;
+          animateConfetti();
+        }
+      }
+
+      function animateConfetti() {
+        const ctx = els.confettiCanvas.getContext("2d");
+        ctx.clearRect(0, 0, els.confettiCanvas.width, els.confettiCanvas.height);
+        let alive = 0;
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vr;
+          if (p.y > els.confettiCanvas.height * 0.72) p.a -= 0.025;
+          if (p.a > 0 && p.y < els.confettiCanvas.height + 30) {
+            alive++;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.a);
+            ctx.translate(p.x, p.y);
+            ctx.rotate((p.rot * Math.PI) / 180);
+            ctx.fillStyle = p.c;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          }
+        }
+        if (alive > 0) {
+          requestAnimationFrame(animateConfetti);
+        } else {
+          confettiActive = false;
+          ctx.clearRect(0, 0, els.confettiCanvas.width, els.confettiCanvas.height);
+        }
+        if(online.connected) applyTurnPermissions();
+      }
+
+      // =====================================================================
+      // ONLINE MULTIPLAYER (PeerJS data channel; host is authoritative)
+      // =====================================================================
+      const online = { peer:null, conn:null, host:false, connected:false, player:0, lastRoundOver:false, syncing:false };
+      const onlineOverlay = document.getElementById("online-overlay");
+      const onlineStatus = document.getElementById("online-status");
+      const onlineCode = document.getElementById("online-code");
+      const onlineCreated = document.getElementById("online-created");
+      function onlineStatusText(t){ onlineStatus.textContent=t; }
+      function sendOnline(obj){ if(online.conn && online.conn.open) online.conn.send(obj); }
+      function snapshot(){
+        return {type:"state", state:{roundNumber:state.roundNumber,mode:state.mode,activePlayer:state.activePlayer,activeCol:state.activeCol,scores:state.scores,currentChains:state.currentChains,currentRefs:state.currentRefs,revealed:state.revealed,hinted:state.hinted,solved:state.solved,roundOver:state.roundOver,timeLeft:state.timeLeft},feedback:els.feedbackBar.textContent,feedbackClass:els.feedbackBar.className};
+      }
+      function publish(){ if(online.host && online.connected) sendOnline(snapshot()); }
+      function applySnapshot(msg){
+        if(online.host || !msg.state) return;
+        const incoming=msg.state;
+        Object.keys(incoming).forEach(k=>{state[k]=incoming[k];});
+        els.guessInput.value="";
+        setFeedback(msg.feedback||"Connected!", (msg.feedbackClass||"").replace("feedback"," ").trim());
+        stopTimer(); render(); state.timeLeft=incoming.timeLeft; updateTimerUI();
+        if(state.roundOver && !online.lastRoundOver){
+          online.lastRoundOver=true;
+          if(state.mode==="coop") openWinModal("Team Victory!","Peter & Christine solved both verses!","🥳");
+          else openWinModal(playerName(state.activeCol)+" Wins!","Completed "+state.currentRefs[state.activeCol]+"!","🏆");
+        } else if(!state.roundOver){ online.lastRoundOver=false; closeWinModal(); }
+        applyTurnPermissions();
+      }
+      function applyTurnPermissions(){
+        if(!online.connected) return;
+        const canAct = state.mode==="coop" || state.activePlayer===online.player;
+        els.guessInput.disabled = state.roundOver || !canAct;
+        els.btnGo.disabled = state.roundOver || !canAct;
+        els.btnHint.disabled = state.roundOver || !canAct;
+        els.guessInput.placeholder = canAct ? "Type the missing word..." : "Waiting for your turn...";
+        document.getElementById("mode-race").disabled = !online.host;
+        document.getElementById("mode-coop").disabled = !online.host;
+        document.getElementById("btn-new-game").disabled = !online.host;
+        document.getElementById("btn-reset-history").disabled = !online.host;
+      }
+      function handleOnlineMessage(msg){
+        if(!msg) return;
+        if(msg.type==="state"){applySnapshot(msg);return;}
+        if(!online.host) return;
+        if(msg.type==="guess") { if(state.mode==="race" && state.activePlayer!==1)return; els.guessInput.value=msg.guess||""; handleGuessSubmit({preventDefault:function(){}}); }
+        else if(msg.type==="hint") { if(state.mode==="race" && state.activePlayer!==1)return; revealNextLetter("hint"); }
+        else if(msg.type==="selectCol" && state.mode==="coop") { state.activeCol=msg.col===1?1:0; render(); }
+        publish(); applyTurnPermissions();
+      }
+      function connectData(conn, isHost){
+        online.conn=conn; online.host=isHost; online.player=isHost?0:1;
+        conn.on("open",function(){
+          online.connected=true; onlineOverlay.style.display="none";
+          document.getElementById("round-label").insertAdjacentHTML("beforeend",'<span class="online-pill">LIVE</span>');
+          if(isHost){ setFeedback("Christine joined! Peter goes first.","success"); publish(); }
+          else { onlineStatusText("Connected!"); }
+          applyTurnPermissions();
+        });
+        conn.on("data",handleOnlineMessage);
+        conn.on("close",function(){online.connected=false; onlineOverlay.style.display="flex"; onlineStatusText("Connection lost. Reconnect using the same room code.");});
+        conn.on("error",function(){onlineStatusText("Connection issue. Check both phones are online and try again.");});
+      }
+      document.getElementById("online-create").addEventListener("click",function(){
+        if(typeof Peer==="undefined"){onlineStatusText("Could not load the connection service. Check internet and refresh.");return;}
+        onlineStatusText("Creating room...");
+        const code=String(Math.floor(100000+Math.random()*900000));
+        online.peer=new Peer("chainlink-"+code);
+        online.peer.on("open",function(){online.host=true;online.player=0;onlineCreated.hidden=false;onlineCode.textContent=code;onlineStatusText("Room ready. Waiting for Christine to join...");});
+        online.peer.on("connection",function(conn){if(online.conn){conn.close();return;}connectData(conn,true);});
+        online.peer.on("error",function(err){onlineStatusText(err.type==="unavailable-id"?"Room code collision. Tap Create again.":"Could not create room. Refresh and try again.");});
+      });
+      document.getElementById("online-join").addEventListener("click",function(){
+        if(typeof Peer==="undefined"){onlineStatusText("Could not load the connection service. Check internet and refresh.");return;}
+        const code=document.getElementById("online-join-code").value.replace(/\D/g,"");
+        if(code.length!==6){onlineStatusText("Enter the 6-digit room code.");return;}
+        onlineStatusText("Joining room...");
+        online.peer=new Peer();
+        online.peer.on("open",function(){const conn=online.peer.connect("chainlink-"+code,{reliable:true});connectData(conn,false);});
+        online.peer.on("error",function(){onlineStatusText("Could not connect. Check the code and try again.");});
+      });
+      // The guest sends moves to Peter's phone; only the host changes game state.
+      const originalGuessHandler=handleGuessSubmit;
+      function multiplayerGuess(e){
+        if(online.connected && !online.host){e.preventDefault();const guess=els.guessInput.value.trim().toUpperCase();if(guess)sendOnline({type:"guess",guess});els.guessInput.value="";return;}
+        originalGuessHandler(e); publish(); applyTurnPermissions();
+      }
+
+      // =====================================================================
+      // 11. EVENT LISTENERS & INIT
+      // =====================================================================
+      els.guessForm.addEventListener("submit", multiplayerGuess);
+      els.btnHint.addEventListener("click", function () {
+        if(online.connected && !online.host){sendOnline({type:"hint"});return;}
+        revealNextLetter("hint"); publish(); applyTurnPermissions();
+      });
+
+      els.modeRace.addEventListener("click", function () {
+        state.mode = "race";
+        state.activeCol = state.activePlayer;
+        if (getNextUnsolvedRow(state.activeCol) === -1) {
+          state.activeCol = 1 - state.activeCol;
+        }
+        render();
+        startTimer();
+        focusInput(); publish(); applyTurnPermissions();
+      });
+
+      els.modeCoop.addEventListener("click", function () {
+        state.mode = "coop";
+        render();
+        startTimer();
+        focusInput(); publish(); applyTurnPermissions();
+      });
+
+      els.btnNewGame.addEventListener("click", function () {
+        if(online.connected && !online.host)return;
+        closeWinModal(); startNewGame(); publish(); applyTurnPermissions();
+      });
+
+      els.btnWinNext.addEventListener("click", function () {
+        if(online.connected && !online.host)return;
+        closeWinModal(); startNewGame(); publish(); applyTurnPermissions();
+      });
+
+      els.btnWinClose.addEventListener("click", closeWinModal);
+
+      els.btnResetHistory.addEventListener("click", function () {
+        stopTimer();
+        saveSeen([]);
+        state.roundNumber = 0;
+        saveRound(0);
+        setFeedback("Seen verse history cleared! Starting fresh.", "");
+        startNewGame();
+      });
+
+      els.btnRules.addEventListener("click", function () {
+        els.rulesModal.classList.add("open");
+      });
+
+      function closeRules() {
+        els.rulesModal.classList.remove("open");
+        focusInput();
+      }
+
+      els.btnCloseRules.addEventListener("click", closeRules);
+      els.btnRulesOk.addEventListener("click", closeRules);
+      els.rulesModal.addEventListener("click", function (e) {
+        if (e.target === els.rulesModal) closeRules();
+      });
+
+      window.addEventListener("resize", resizeCanvas);
+
+      resizeCanvas();
+      state.roundNumber = loadRound();
+      startNewGame();
+      applyTurnPermissions();
+    });
+  </script>
+</body>
+</html>
