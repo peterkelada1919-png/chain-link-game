@@ -1123,6 +1123,50 @@
     .category-btn:active{transform:scale(.98)}
     @media(max-width:390px){.category-options{grid-template-columns:1fr}}
 
+
+    .sprint-stats {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: #cbd5e1;
+      margin-top: 2px;
+      flex-wrap: wrap;
+    }
+    .streak-pill {
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 999px;
+      padding: 1px 6px;
+    }
+    .word-row.opponent-hidden {
+      opacity: 0.7;
+      border-style: dashed;
+      background: rgba(15, 23, 42, 0.55);
+    }
+    .word-row.opponent-solved {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(52, 211, 153, 0.45);
+    }
+    .opponent-status-text {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #94a3b8;
+    }
+    .opponent-status-text.solved {
+      color: #34d399;
+    }
+    .lock-pill {
+      color: #fecdd3;
+      background: rgba(136, 19, 55, 0.65);
+      border: 1px solid rgba(251, 113, 133, 0.55);
+      border-radius: 999px;
+      padding: 1px 6px;
+    }
   </style>
 </head>
 <body>
@@ -1318,6 +1362,16 @@
       <span>•</span>
       <button type="button" class="link-btn" id="btn-reset-history">Reset Seen History</button>
     </footer>
+  </div>
+
+  <!-- Pass Phone Transition Overlay (Local Pass & Play) -->
+  <div class="modal-backdrop" id="handoff-modal" style="z-index: 10040; backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); background: rgba(2, 6, 23, 0.94);">
+    <div class="modal-card center">
+      <div style="font-size:2.8rem;margin-bottom:8px;">📱</div>
+      <h2 class="modal-title" id="handoff-title">Pass the Phone</h2>
+      <p class="win-sub" id="handoff-subtitle" style="margin-top:8px;">Hand the device to the next player before tapping start.</p>
+      <button type="button" class="modal-btn" id="btn-handoff-ready">I'm Ready — Start My 30s Turn</button>
+    </div>
   </div>
 
   <!-- Rules Modal -->
@@ -1772,6 +1826,10 @@
         winSubtitle: document.getElementById("win-subtitle"),
         btnWinNext: document.getElementById("btn-win-next"),
         btnWinClose: document.getElementById("btn-win-close"),
+        handoffModal: document.getElementById("handoff-modal"),
+        handoffTitle: document.getElementById("handoff-title"),
+        handoffSubtitle: document.getElementById("handoff-subtitle"),
+        btnHandoffReady: document.getElementById("btn-handoff-ready"),
         confettiCanvas: document.getElementById("confetti-canvas")
       };
 
@@ -1800,8 +1858,33 @@
         soloMistakes: 0,
         winnerIndex: -1,
         timeLeft: TURN_DURATION,
-        timerId: null
+        timerId: null,
+        sprintPoints: [],
+        streaks: [],
+        strikes: [],
+        cooldownUntil: [],
+        hintsUsed: [],
+        finishOrder: [],
+        finishedAt: [],
+        handoffPending: false
       };
+
+      const SPRINT_LOCKOUTS = [3, 6, 12, 20];
+      const SPRINT_BASE_WORD_PTS = 100;
+      const SPRINT_HINT_PENALTY_PTS = 30;
+      const SPRINT_FIRST_FINISH_BONUS = 250;
+
+      function isLocalPassAndPlay() {
+        return online.isLocal && state.mode === "race" && state.players.length > 1;
+      }
+
+      function isSprintMode() {
+        return (online.connected && !online.isLocal && state.mode === "race") || isLocalPassAndPlay();
+      }
+
+      function getLockoutSeconds(strikeCount) {
+        return SPRINT_LOCKOUTS[Math.min(strikeCount, SPRINT_LOCKOUTS.length - 1)];
+      }
 
       const online = {
         peer: null,
@@ -1957,8 +2040,12 @@
           updateTimerUI();
           if (state.timeLeft <= 0) {
             stopTimer();
-            revealNextLetter("timeout");
-            publishState();
+            if (isLocalPassAndPlay()) {
+              triggerLocalHandoff();
+            } else {
+              revealNextLetter("timeout");
+              publishState();
+            }
           } else {
             publishState();
           }
@@ -1975,9 +2062,25 @@
       function startNewGame() {
         stopTimer();
         els.winModal.classList.remove("solo-gameover");
+        state.handoffPending = false;
+        if (els.handoffModal) els.handoffModal.classList.remove("open");
         state.started = true;
         const numCols = colCountForMode();
-        const picked = pickFreshVerses(numCols);
+        const isSprint = isSprintMode();
+        let picked;
+        if (isSprint) {
+          const single = pickFreshVerses(1)[0];
+          picked = new Array(numCols).fill(single);
+        } else {
+          picked = pickFreshVerses(numCols);
+        }
+        state.sprintPoints = state.players.map(function () { return 0; });
+        state.streaks = state.players.map(function () { return 0; });
+        state.strikes = state.players.map(function () { return 0; });
+        state.cooldownUntil = state.players.map(function () { return 0; });
+        state.hintsUsed = state.players.map(function () { return 0; });
+        state.finishOrder = [];
+        state.finishedAt = state.players.map(function () { return 0; });
 
         state.currentChains = picked.map(function (i) { return getPool()[i].words.slice(); });
         state.currentRefs = picked.map(function (i) { return getPool()[i].ref; });
@@ -2037,9 +2140,16 @@
           card.style.setProperty("--p-glow", col.glow);
 
           const isYou = online.connected && online.playerIndex === idx ? T().you : "";
+          const sprintExtra = isSprintMode()
+            ? '<div class="sprint-stats"><span>' + (state.sprintPoints[idx] || 0) + ' pts</span>' +
+              ((state.streaks[idx] || 0) >= 2 ? '<span class="streak-pill">🔥 ' + state.streaks[idx] + 'x</span>' : '') +
+              ((state.cooldownUntil[idx] || 0) > Date.now() ? '<span class="lock-pill">🔒 ' + Math.ceil(((state.cooldownUntil[idx] || 0) - Date.now()) / 1000) + 's</span>' : '') +
+              '</div>'
+            : '';
           card.innerHTML =
             '<div class="score-name"><span class="dot"></span>' + escapeHtml(pl.name + isYou) + '</div>' +
-            '<div class="score-num-wrap"><span class="score-num">' + (state.scores[idx] || 0) + '</span><span class="score-label">' + T().wins + '</span></div>';
+            '<div class="score-num-wrap"><span class="score-num">' + (state.scores[idx] || 0) + '</span><span class="score-label">' + T().wins + '</span></div>' +
+            sprintExtra;
           els.scoreboard.appendChild(card);
         });
 
@@ -2108,15 +2218,31 @@
           listEl.className = "chain-list";
           listEl.id = "chain-" + c;
 
+          const viewerIdx = isLocalPassAndPlay() ? state.activePlayer : online.playerIndex;
+          const isOpponentSprint = isSprintMode() && c !== viewerIdx;
           words.forEach(function (word, r) {
             const isAnchor = r === 0 || r === words.length - 1;
             const isSolved = state.solved[c][r];
-            const isTarget = !state.roundOver && c === state.activeCol && r === nextRow;
+            const isTarget = !state.roundOver && (isSprintMode() ? (c === viewerIdx && r === nextRow) : (c === state.activeCol && r === nextRow));
             const revCount = state.revealed[c][r];
 
             const rowBtn = document.createElement("button");
             rowBtn.type = "button";
             rowBtn.className = "word-row";
+
+            if (isOpponentSprint) {
+              rowBtn.disabled = true;
+              if (isSolved || isAnchor) {
+                rowBtn.classList.add("opponent-solved");
+                rowBtn.innerHTML = '<span class="opponent-status-text solved">' + (isAnchor ? 'ANCHOR' : '✓ SOLVED') + '</span>';
+              } else {
+                rowBtn.classList.add("opponent-hidden");
+                const hintDots = revCount > 0 ? ' • ' + revCount + ' hint' + (revCount === 1 ? '' : 's') : '';
+                rowBtn.innerHTML = '<span class="opponent-status-text">WORD ' + (r + 1) + (r === nextRow ? ' • SOLVING...' : '') + hintDots + '</span>';
+              }
+              listEl.appendChild(rowBtn);
+              return;
+            }
 
             if (isTarget) rowBtn.classList.add("active-target", "interactive");
             else if (isAnchor) rowBtn.classList.add("anchor");
@@ -2234,11 +2360,26 @@
           els.guessInput.placeholder = T().typeWord;
           return;
         }
-        const canAct = state.mode === "coop" || state.activePlayer === online.playerIndex;
-        els.guessInput.disabled = state.roundOver || !canAct;
-        els.btnGo.disabled = state.roundOver || !canAct;
-        els.btnHint.disabled = state.roundOver || !canAct;
-        els.guessInput.placeholder = canAct ? T().typeWord : T().waitingFor(playerName(state.activePlayer));
+        if (isSprintMode()) {
+          const lockedUntil = state.cooldownUntil[online.playerIndex] || 0;
+          const locked = lockedUntil > Date.now();
+          const done = (state.finishOrder || []).indexOf(online.playerIndex) !== -1;
+          const canAct = !state.roundOver && !locked && !done;
+          els.guessInput.disabled = !canAct;
+          els.btnGo.disabled = !canAct;
+          els.btnHint.disabled = !canAct;
+          els.guessInput.placeholder = done
+            ? "Finished! Waiting for others..."
+            : locked
+              ? "Locked... (" + Math.ceil((lockedUntil - Date.now()) / 1000) + "s)"
+              : T().typeWord;
+        } else {
+          const canAct = state.mode === "coop" || state.activePlayer === online.playerIndex;
+          els.guessInput.disabled = state.roundOver || !canAct;
+          els.btnGo.disabled = state.roundOver || !canAct;
+          els.btnHint.disabled = state.roundOver || !canAct;
+          els.guessInput.placeholder = canAct ? T().typeWord : T().waitingFor(playerName(state.activePlayer));
+        }
         els.modeRace.disabled = !online.host;
         els.modeCoop.disabled = !online.host;
         els.btnNewGame.disabled = !online.host;
@@ -2350,6 +2491,159 @@
         focusInput();
       }
 
+      function triggerLocalHandoff() {
+        stopTimer();
+        if (state.roundOver) return;
+        advanceRaceTurn();
+        state.handoffPending = true;
+        els.guessInput.value = "";
+        els.handoffTitle.textContent = "Pass to " + playerName(state.activePlayer);
+        els.handoffSubtitle.textContent = "Your 30s turn is up! Hand the phone to " + playerName(state.activePlayer) + ". Other players' chains are hidden.";
+        els.handoffModal.classList.add("open");
+        render();
+        setFeedback("Pass the phone to " + playerName(state.activePlayer) + "...", "");
+      }
+
+      function confirmLocalHandoff() {
+        state.handoffPending = false;
+        els.handoffModal.classList.remove("open");
+        setFeedback(playerName(state.activePlayer) + "'s turn — 30 seconds!", "");
+        render();
+        startTimer();
+        applyPermissions();
+        focusInput();
+      }
+
+      if (els.btnHandoffReady) {
+        els.btnHandoffReady.addEventListener("click", confirmLocalHandoff);
+      }
+
+      function finishSprintRound() {
+        stopTimer();
+        state.roundOver = true;
+        let winner = 0;
+        for (let i = 1; i < state.players.length; i++) {
+          const pDiff = (state.sprintPoints[i] || 0) - (state.sprintPoints[winner] || 0);
+          if (pDiff > 0) {
+            winner = i;
+          } else if (pDiff === 0) {
+            const fA = state.finishedAt[i] || Infinity;
+            const fB = state.finishedAt[winner] || Infinity;
+            if (fA < fB || (fA === fB && (state.hintsUsed[i] || 0) < (state.hintsUsed[winner] || 0))) {
+              winner = i;
+            }
+          }
+        }
+        state.scores[winner] = (state.scores[winner] || 0) + 1;
+        state.winnerIndex = winner;
+        render();
+        updateTimerUI();
+        launchConfetti();
+        openWinModal(
+          playerName(winner) + " Wins!",
+          "Won with " + (state.sprintPoints[winner] || 0) + " pts (" + (state.hintsUsed[winner] || 0) + " hints)!",
+          "🏆"
+        );
+        publishState();
+      }
+
+      function submitGuessForPlayer(pIdx, rawGuess) {
+        if (state.roundOver) return;
+        const now = Date.now();
+        if ((state.cooldownUntil[pIdx] || 0) > now) return;
+        if ((state.finishOrder || []).indexOf(pIdx) !== -1) return;
+
+        const guess = normalizeGuess(rawGuess);
+        if (!guess) return;
+
+        const row = getNextUnsolvedRow(pIdx);
+        if (row === -1) return;
+
+        const target = state.currentChains[pIdx][row];
+        if (guess === normalizeGuess(target)) {
+          state.revealed[pIdx][row] = target.length;
+          state.solved[pIdx][row] = true;
+          state.streaks[pIdx] = (state.streaks[pIdx] || 0) + 1;
+          state.strikes[pIdx] = 0;
+          const mult = Math.min(3, 1 + (state.streaks[pIdx] - 1) * 0.5);
+          const earned = Math.round(SPRINT_BASE_WORD_PTS * mult);
+          state.sprintPoints[pIdx] = (state.sprintPoints[pIdx] || 0) + earned;
+
+          if (getNextUnsolvedRow(pIdx) === -1) {
+            state.finishOrder.push(pIdx);
+            state.finishedAt[pIdx] = now;
+            if (state.finishOrder.length === 1) {
+              state.sprintPoints[pIdx] += SPRINT_FIRST_FINISH_BONUS;
+            }
+            if (state.finishOrder.length >= state.players.length) {
+              finishSprintRound();
+              return;
+            }
+          }
+          if (isLocalPassAndPlay() && getNextUnsolvedRow(pIdx) === -1) {
+            triggerLocalHandoff();
+            return;
+          }
+          state.timeLeft = TURN_DURATION;
+          updateTimerUI();
+          const solveMsg = 'Solved "' + target + '" (+' + earned + ' pts, ' + mult + 'x)! Timer reset to ' + TURN_DURATION + 's.';
+          if (pIdx === 0 || isLocalPassAndPlay()) setFeedback(solveMsg, "success");
+          else sendPrivateFeedback(pIdx, solveMsg, "success");
+        } else {
+          const lockSec = getLockoutSeconds(state.strikes[pIdx] || 0);
+          state.strikes[pIdx] = (state.strikes[pIdx] || 0) + 1;
+          state.streaks[pIdx] = 0;
+          state.cooldownUntil[pIdx] = now + lockSec * 1000;
+          const missMsg = "Missed! Locked for " + lockSec + "s.";
+          if (pIdx === 0) setFeedback(missMsg, "error");
+          else sendPrivateFeedback(pIdx, missMsg, "error");
+        }
+        render();
+        applyPermissions();
+        publishState();
+      }
+
+      function useHintForPlayer(pIdx) {
+        if (state.roundOver) return;
+        const now = Date.now();
+        if ((state.cooldownUntil[pIdx] || 0) > now) return;
+        if ((state.finishOrder || []).indexOf(pIdx) !== -1) return;
+
+        const row = getNextUnsolvedRow(pIdx);
+        if (row === -1) return;
+
+        const target = state.currentChains[pIdx][row];
+        const idx = state.revealed[pIdx][row];
+        if (idx >= target.length) return;
+
+        state.hinted[pIdx][row][idx] = true;
+        state.revealed[pIdx][row] = idx + 1;
+        state.hintsUsed[pIdx] = (state.hintsUsed[pIdx] || 0) + 1;
+        state.sprintPoints[pIdx] = Math.max(0, (state.sprintPoints[pIdx] || 0) - SPRINT_HINT_PENALTY_PTS);
+        state.streaks[pIdx] = 0;
+        const lockSec = getLockoutSeconds(state.strikes[pIdx] || 0);
+        state.strikes[pIdx] = (state.strikes[pIdx] || 0) + 1;
+        state.cooldownUntil[pIdx] = now + lockSec * 1000;
+
+        if (state.revealed[pIdx][row] === target.length) {
+          state.solved[pIdx][row] = true;
+          if (getNextUnsolvedRow(pIdx) === -1) {
+            state.finishOrder.push(pIdx);
+            state.finishedAt[pIdx] = now;
+            if (state.finishOrder.length >= state.players.length) {
+              finishSprintRound();
+              return;
+            }
+          }
+        }
+        const hintMsg = 'Hint used (-' + SPRINT_HINT_PENALTY_PTS + ' pts, ' + lockSec + 's lock).';
+        if (pIdx === 0) setFeedback(hintMsg, "hint");
+        else sendPrivateFeedback(pIdx, hintMsg, "hint");
+        render();
+        applyPermissions();
+        publishState();
+      }
+
       function handleGuessSubmit(e) {
         if (e && e.preventDefault) e.preventDefault();
         if (state.roundOver) return;
@@ -2358,6 +2652,14 @@
           const g = els.guessInput.value.trim().toUpperCase();
           if (g) sendToHost({ type: "guess", guess: g });
           els.guessInput.value = "";
+          return;
+        }
+
+        if (isSprintMode()) {
+          const g = els.guessInput.value;
+          els.guessInput.value = "";
+          submitGuessForPlayer(isLocalPassAndPlay() ? state.activePlayer : 0, g);
+          focusInput();
           return;
         }
 
@@ -2593,10 +2895,17 @@
             solved: state.solved,
             roundOver: state.roundOver,
             winnerIndex: state.winnerIndex,
-            timeLeft: state.timeLeft
+            timeLeft: state.timeLeft,
+            sprintPoints: state.sprintPoints,
+            streaks: state.streaks,
+            strikes: state.strikes,
+            cooldownUntil: state.cooldownUntil,
+            hintsUsed: state.hintsUsed,
+            finishOrder: state.finishOrder,
+            finishedAt: state.finishedAt
           },
-          feedback: els.feedbackBar.textContent,
-          feedbackClass: els.feedbackBar.className
+          feedback: isSprintMode() ? "Race is live! Focus on your own chain." : els.feedbackBar.textContent,
+          feedbackClass: isSprintMode() ? "feedback" : els.feedbackBar.className
         };
       }
 
@@ -2606,6 +2915,16 @@
           const entry = online.conns[peerId];
           if (entry && entry.conn && entry.conn.open) {
             entry.conn.send(obj);
+          }
+        });
+      }
+
+      function sendPrivateFeedback(pIdx, text, kind) {
+        if (!online.host) return;
+        Object.keys(online.conns).forEach(function (peerId) {
+          const entry = online.conns[peerId];
+          if (entry && entry.playerIndex === pIdx && entry.conn && entry.conn.open) {
+            entry.conn.send({ type: "privateFeedback", text: text, kind: kind || "" });
           }
         });
       }
@@ -2646,7 +2965,9 @@
           ro: inc.roundOver,
           fb: msg.feedback
         });
-        setFeedback(msg.feedback || "Connected!", (msg.feedbackClass || "").replace("feedback", "").trim());
+        if (!isSprintMode()) {
+          setFeedback(msg.feedback || "Connected!", (msg.feedbackClass || "").replace("feedback", "").trim());
+        }
         stopTimer();
         if (boardSig !== online.lastBoardSig) {
           online.lastBoardSig = boardSig;
@@ -2893,13 +3214,21 @@
             if (!entry || !state.started) return;
 
             if (msg.type === "guess") {
-              if (state.mode === "race" && state.activePlayer !== entry.playerIndex) return;
-              els.guessInput.value = msg.guess || "";
-              handleGuessSubmit({ preventDefault: function () {} });
+              if (isSprintMode()) {
+                submitGuessForPlayer(entry.playerIndex, msg.guess || "");
+              } else {
+                if (state.mode === "race" && state.activePlayer !== entry.playerIndex) return;
+                els.guessInput.value = msg.guess || "";
+                handleGuessSubmit({ preventDefault: function () {} });
+              }
             } else if (msg.type === "hint") {
-              if (state.mode === "race" && state.activePlayer !== entry.playerIndex) return;
-              revealNextLetter("hint");
-              publishState();
+              if (isSprintMode()) {
+                useHintForPlayer(entry.playerIndex);
+              } else {
+                if (state.mode === "race" && state.activePlayer !== entry.playerIndex) return;
+                revealNextLetter("hint");
+                publishState();
+              }
             } else if (msg.type === "selectCol" && state.mode === "coop") {
               if (msg.col >= 0 && msg.col < state.currentChains.length) {
                 state.activeCol = msg.col;
@@ -2984,6 +3313,10 @@
               renderWaitingRoom();
               return;
             }
+            if (msg.type === "privateFeedback") {
+              setFeedback(msg.text || "", msg.kind || "");
+              return;
+            }
             if (msg.type === "state") {
               applyGuestState(msg);
             }
@@ -3013,6 +3346,10 @@
       els.btnHint.addEventListener("click", function () {
         if (online.connected && !online.host) {
           sendToHost({ type: "hint" });
+          return;
+        }
+        if (isSprintMode()) {
+          useHintForPlayer(isLocalPassAndPlay() ? state.activePlayer : 0);
           return;
         }
         revealNextLetter("hint");
@@ -3101,6 +3438,11 @@
         if (b) b.addEventListener("click", function () { setGameLanguage("ar"); });
       });
       applyLanguage();
+      setInterval(function () {
+        if (state.started && !state.roundOver && isSprintMode()) {
+          applyPermissions();
+        }
+      }, 250);
       window.__chainLinkBound = true;
       }
       if (document.readyState === "loading") {
