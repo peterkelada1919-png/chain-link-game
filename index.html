@@ -1402,7 +1402,7 @@
       var st = document.getElementById("online-status");
       if (st) st.textContent = "Error: " + (e.message || "Script error");
     });
-    (function initChainLink() {
+    (function initVerseWeave() {
       function run() {
       // =====================================================================
       // 1. 32 NEW TESTAMENT (NKJV) 7-WORD VERSE PHRASES & COLOR PALETTE
@@ -1520,7 +1520,7 @@
       const I18N = {
         en: {
           dir: "ltr",
-          title: "Chain Link: NT Verses",
+          title: "VerseWeave",
           translation: "NKJV",
           round: "Round",
           lobbySub: "Pick your nickname and player count, then host or join a live room—or play right on one device.",
@@ -1561,10 +1561,12 @@
           rulesTitle: "How to Play",
           rulesOk: "Let's Play!",
           rulesHtml:
-            '<p>Each column is a <strong>7-word New Testament (NKJV)</strong> verse phrase with its reference shown in gold at the top. Words <strong>1 (top)</strong> and <strong>7 (bottom)</strong> are shown as anchors.</p>' +
+            '<p>Each column is a <strong>7-word phrase</strong> with its title/reference in gold at the top (choose <strong>Classic</strong> everyday chains or <strong>Bible Challenge</strong> New Testament verses). Words <strong>1 (top)</strong> and <strong>7 (bottom)</strong> are shown as anchors.</p>' +
             '<div class="example-box"><div class="example-ref">John 3:16 (NKJV)</div><div>FOR → <strong>GOD → SO → LOVED → THE → WORLD</strong> → THAT</div></div>' +
-            '<p><strong>Race Mode:</strong> Each player gets their own verse column. You have <strong>30 seconds</strong> per turn. A <strong>Hint</strong>, <strong>wrong guess</strong>, or <strong>timeout</strong> reveals the next letter and passes the turn to the next player. With one player, Race Mode becomes a solo challenge.</p>' +
-            '<p><strong>Co-op Mode:</strong> Everyone works together on two shared verses! Tap either column\'s next blank word to solve it. Hints, wrong guesses, and timeouts reveal a letter without skipping turns.</p>',
+            '<p><strong>Online Race &amp; Pass &amp; Play (Sprint Rules):</strong> Everyone races on the <strong>exact same chain</strong> with other players\' words hidden. Each correct word awards <strong>100 pts × streak multiplier</strong> (up to 3×) and <strong>resets the 30s timer</strong>. Finishing first adds a <strong>+250 pt bonus</strong>.</p>' +
+            '<p><strong>Penalties &amp; Privacy:</strong> A <strong>wrong guess</strong> breaks your streak and triggers an escalating lockout (<strong>3s → 6s → 12s → 20s</strong>). A <strong>Hint</strong> reveals the next letter, costs <strong>-30 pts</strong>, breaks your streak, adds a lockout, and counts against you in tie-breakers. Guesses, misses, and hints stay private to you.</p>' +
+            '<p><strong>Pass &amp; Play Handoff:</strong> When your 30s timer ends (or you finish your chain), a blurred <strong>Pass the Phone</strong> screen appears so the next player can tap ready before their 30s starts.</p>' +
+            '<p><strong>Solo &amp; Co-op:</strong> Playing alone gives you <strong>3 chances</strong> (hearts). In <strong>Co-op Mode</strong>, everyone works together on two shared chains without turn skips.</p>',
           newGameArrow: "New Game →",
           viewBoard: "View Completed Board",
           teamVictory: "Team Victory!",
@@ -1599,7 +1601,7 @@
         },
         ar: {
           dir: "rtl",
-          title: "سلسلة الآيات: العهد الجديد",
+          title: "VerseWeave",
           translation: "فاندايك",
           round: "جولة",
           lobbySub: "اختر اسمك وعدد اللاعبين، ثم أنشئ غرفة أو انضم إلى غرفة — أو العب على جهاز واحد.",
@@ -1640,10 +1642,12 @@
           rulesTitle: "كيف تلعب",
           rulesOk: "هيا نلعب!",
           rulesHtml:
-            '<p>كل عمود هو آية من <strong>٧ كلمات من العهد الجديد (ترجمة فاندايك)</strong> مع الشاهد باللون الذهبي في الأعلى. الكلمة <strong>الأولى</strong> و<strong>الأخيرة</strong> ظاهرتان كمرجع.</p>' +
+            '<p>كل عمود هو عبارة من <strong>٧ كلمات</strong> مع عنوانها/شاهدها باللون الذهبي في الأعلى (اختر <strong>كلاسيك</strong> أو <strong>تحدي الكتاب المقدس</strong>). الكلمة <strong>الأولى</strong> و<strong>الأخيرة</strong> ظاهرتان كمرجع.</p>' +
             '<div class="example-box"><div class="example-ref">يوحنا ٣:١٦</div><div>لانه ← <strong>هكذا ← احب ← الله ← العالم ← حتى</strong> ← بذل</div></div>' +
-            '<p><strong>وضع السباق:</strong> يحصل كل لاعب على عمود آية خاص به ولديه <strong>٣٠ ثانية</strong> في دوره. استخدام <strong>تلميح</strong> أو <strong>إجابة خاطئة</strong> أو <strong>انتهاء الوقت</strong> يكشف الحرف التالي وينقل الدور للاعب التالي.</p>' +
-            '<p><strong>وضع التعاون:</strong> يعمل الجميع معاً لحل آيتين مشتركتين! لا يتم تخطي الدور عند التلميح أو الخطأ.</p>',
+            '<p><strong>السباق الأونلاين واللعب على جهاز واحد:</strong> يتنافس الجميع على <strong>نفس السلسلة</strong> مع إخفاء كلمات الآخرين. كل كلمة صحيحة تمنح <strong>١٠٠ نقطة × مضاعف السلسلة</strong> (حتى ٣×) و<strong>تعيد مؤقت الـ ٣٠ ثانية</strong>. أول من ينتهي يحصل على <strong>+٢٥٠ نقطة إضافية</strong>.</p>' +
+            '<p><strong>العقوبات والخصوصية:</strong> <strong>الإجابة الخاطئة</strong> تكسر سلسلتك وتقفل اللعب تصاعدياً (<strong>٣ث ← ٦ث ← ١٢ث ← ٢٠ث</strong>). استخدام <strong>تلميح</strong> يكشف الحرف التالي، يخصم <strong>٣٠ نقطة</strong>، يكسر السلسلة، ويطبق القفل ويُحسب ضدك عند التعادل. تظل إجاباتك وتلميحاتك خاصة بك فقط.</p>' +
+            '<p><strong>تسليم الهاتف:</strong> عند انتهاء الـ ٣٠ ثانية (أو إنهاء سلسلتك)، تظهر شاشة <strong>مرّر الهاتف</strong> لإخفاء اللوحة حتى يكون اللاعب التالي مستعداً.</p>' +
+            '<p><strong>الفردي والتعاون:</strong> في الوضع الفردي لديك <strong>٣ محاولات</strong>. وفي <strong>وضع التعاون</strong> يعمل الجميع معاً على سلسلتين مشتركتين.</p>',
           newGameArrow: "لعبة جديدة ←",
           viewBoard: "عرض اللوحة المكتملة",
           teamVictory: "فوز جماعي!",
@@ -3137,7 +3141,7 @@
 
             const n = new Notification(title, {
               body: body,
-              tag: "chainlink-join-" + online.roomCode,
+              tag: "verseweave-join-" + online.roomCode,
               renotify: true,
               requireInteraction: false,
               silent: false
@@ -3172,7 +3176,7 @@
         state.scores = [0];
 
         setStatus("Creating room...");
-        online.peer = new Peer("chainlink-" + code);
+        online.peer = new Peer("verseweave-" + code);
 
         online.peer.on("open", function () {
           renderWaitingRoom();
@@ -3278,7 +3282,7 @@
         online.peer = new Peer();
 
         online.peer.on("open", function () {
-          const conn = online.peer.connect("chainlink-" + code, { reliable: true });
+          const conn = online.peer.connect("verseweave-" + code, { reliable: true });
           online.hostConn = conn;
 
           conn.on("open", function () {
@@ -3443,7 +3447,7 @@
           applyPermissions();
         }
       }, 250);
-      window.__chainLinkBound = true;
+      window.__verseWeaveBound = true;
       }
       if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", run);
@@ -3500,7 +3504,7 @@
           document.documentElement.dir = "rtl";
           ["lang-ar", "local-lang-ar"].forEach(function (x) { var el = document.getElementById(x); if (el) el.classList.add("active"); });
           ["lang-en", "local-lang-en"].forEach(function (x) { var el = document.getElementById(x); if (el) el.classList.remove("active"); });
-        } else if (id === "btn-start-local" && !window.__chainLinkBound) {
+        } else if (id === "btn-start-local" && !window.__verseWeaveBound) {
           var grid = document.getElementById("local-names-grid");
           var inputs = grid ? grid.querySelectorAll("input") : [];
           var names = [];
@@ -3517,7 +3521,7 @@
               return '<div class="score-card"><div class="score-name"><span class="dot"></span>' + n + '</div><div class="score-num-wrap"><span class="score-num">0</span><span class="score-label">wins</span></div></div>';
             }).join("");
           }
-        } else if (id === "online-create" && !window.__chainLinkBound) {
+        } else if (id === "online-create" && !window.__verseWeaveBound) {
           var st = document.getElementById("online-status");
           if (typeof Peer === "undefined") {
             if (st) st.textContent = "Could not load PeerJS connection service. Check internet and refresh.";
@@ -3532,8 +3536,8 @@
           if (codeEl) codeEl.textContent = code;
           if (st) st.textContent = "Share code " + code + " with the other players.";
           try {
-            var peer = new Peer("chainlink-" + code);
-            window.__chainLinkFallbackPeer = peer;
+            var peer = new Peer("verseweave-" + code);
+            window.__verseWeaveFallbackPeer = peer;
             peer.on("error", function () {
               if (st) st.textContent = "Connection error. Refresh and try again.";
             });
