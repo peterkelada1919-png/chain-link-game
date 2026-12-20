@@ -1306,6 +1306,18 @@
               <button type="button" class="lang-btn" id="local-lang-ar">العربية</button>
             </div>
           </div>
+          <div class="field-group" id="solo-options-group" hidden>
+            <label class="field-label" for="solo-difficulty">Solo Difficulty</label>
+            <select id="solo-difficulty">
+              <option value="relaxed">Relaxed (1st letter of word 2 revealed)</option>
+              <option value="standard" selected>Standard</option>
+              <option value="hard">Hard (No hints, 2× miss streak penalty)</option>
+            </select>
+            <label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:0.8rem;color:#cbd5e1;cursor:pointer;">
+              <input type="checkbox" id="solo-daily-toggle" style="width:auto;margin:0;" />
+              <span>Daily Challenge (same puzzle for today's date)</span>
+            </label>
+          </div>
           <div class="field-group">
             <label class="field-label" id="lbl-local-names">Player Nicknames</label>
             <div class="local-names-grid" id="local-names-grid"></div>
@@ -1448,6 +1460,18 @@
       <p class="win-sub" id="win-subtitle">Completed all 7 words first!</p>
       <button type="button" class="modal-btn" id="btn-win-next">New Game →</button>
       <button type="button" class="modal-btn secondary" id="btn-win-close">View Completed Board</button>
+    </div>
+  </div>
+
+  <!-- Solo Session Recap Modal -->
+  <div class="modal-backdrop" id="recap-modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title">Session Recap</h2>
+        <button type="button" class="modal-close" id="btn-close-recap">✕</button>
+      </div>
+      <div class="modal-body" id="recap-body"></div>
+      <button type="button" class="modal-btn" id="btn-recap-ok">Back to Game</button>
     </div>
   </div>
 
@@ -1822,6 +1846,34 @@
 
       function storageKeySeen() { return "verseweave_seen_v1_" + state.category; }
       function storageKeyRound() { return "verseweave_round_v1_" + state.category; }
+      function storageKeySoloBest() { return "verseweave_solo_best_v1_" + state.category; }
+
+      function loadSoloBests() {
+        try {
+          const raw = window.localStorage.getItem(storageKeySoloBest());
+          if (!raw) return { highScore: 0, bestStreak: 0, fastestCleanMs: 0, dailyStreak: 0, lastDailyDate: "" };
+          return Object.assign({ highScore: 0, bestStreak: 0, fastestCleanMs: 0, dailyStreak: 0, lastDailyDate: "" }, JSON.parse(raw));
+        } catch (e) {
+          return { highScore: 0, bestStreak: 0, fastestCleanMs: 0, dailyStreak: 0, lastDailyDate: "" };
+        }
+      }
+
+      function saveSoloBests(obj) {
+        try { window.localStorage.setItem(storageKeySoloBest(), JSON.stringify(obj)); } catch (e) {}
+      }
+
+      function getTodayKey() {
+        const d = new Date();
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+
+      function pickDailyIndex() {
+        const pool = getPool();
+        const key = getTodayKey() + ":" + state.category + ":" + state.lang;
+        let hash = 0;
+        for (let i = 0; i < key.length; i++) hash = ((hash << 5) - hash) + key.charCodeAt(i);
+        return Math.abs(hash) % pool.length;
+      }
       const TURN_DURATION = 30;
 
       // =====================================================================
@@ -1925,7 +1977,18 @@
         finishOrder: [],
         finishedAt: [],
         lockReasons: [],
-        handoffPending: false
+        handoffPending: false,
+        soloSessionTotal: 0,
+        soloSessionBest: 0,
+        soloSessionRounds: 0,
+        soloRoundHistory: [],
+        soloMissesThisRound: 0,
+        soloTotalMisses: 0,
+        soloTotalGuesses: 0,
+        soloBestStreakThisSession: 0,
+        soloDifficulty: "standard",
+        soloDaily: false,
+        soloRoundStartMs: 0
       };
 
       const SPRINT_LOCKOUTS = [2, 4, 6, 10];
@@ -1943,12 +2006,16 @@
         return state.lang === "ar" ? "قفل مؤقت" : "cooldown";
       }
 
+      function isSoloMode() {
+        return (!online.connected || online.isLocal) && state.players.length === 1 && state.mode === "race";
+      }
+
       function isLocalPassAndPlay() {
         return online.isLocal && state.mode === "race" && state.players.length > 1;
       }
 
       function isSprintMode() {
-        return (online.connected && !online.isLocal && state.mode === "race") || isLocalPassAndPlay();
+        return (online.connected && !online.isLocal && state.mode === "race") || isLocalPassAndPlay() || isSoloMode();
       }
 
       function getLockoutSeconds(strikeCount) {
@@ -2071,6 +2138,10 @@
       }
 
       function updateTimerUI() {
+        const solo = isSoloMode();
+        if (els.timerBadge) els.timerBadge.style.display = solo ? "none" : "";
+        if (els.timerBar && els.timerBar.parentElement) els.timerBar.parentElement.style.display = solo ? "none" : "";
+        if (solo) return;
         const t = Math.max(0, state.timeLeft);
         const pct = (t / TURN_DURATION) * 100;
         els.timerText.textContent = t + "s";
@@ -2101,6 +2172,7 @@
         state.timeLeft = TURN_DURATION;
         updateTimerUI();
         if (state.roundOver || !state.started) return;
+        if (isSoloMode()) return; // Solo mode has no turn timer; only hint lock applies
         if (online.connected && !online.host) return; // only host drives timer
 
         state.timerId = setInterval(function () {
@@ -2137,12 +2209,16 @@
         const numCols = colCountForMode();
         const isSprint = isSprintMode();
         let picked;
-        if (isSprint) {
+        if (isSoloMode() && state.soloDaily) {
+          picked = [pickDailyIndex()];
+        } else if (isSprint) {
           const single = pickFreshVerses(1)[0];
           picked = new Array(numCols).fill(single);
         } else {
           picked = pickFreshVerses(numCols);
         }
+        state.soloMissesThisRound = 0;
+        state.soloRoundStartMs = Date.now();
         state.sprintPoints = state.players.map(function () { return 0; });
         state.streaks = state.players.map(function () { return 0; });
         state.strikes = state.players.map(function () { return 0; });
@@ -2170,8 +2246,16 @@
         for (let c = 0; c < numCols; c++) {
           const words = state.currentChains[c];
           const last = words.length - 1;
-          state.revealed[c] = words.map(function (w, r) { return r === 0 || r === last ? w.length : 0; });
-          state.hinted[c] = words.map(function (w) { return new Array(w.length).fill(false); });
+          state.revealed[c] = words.map(function (w, r) {
+            if (r === 0 || r === last) return w.length;
+            if (isSoloMode() && state.soloDifficulty === "relaxed" && r === 1 && w.length > 1) return 1;
+            return 0;
+          });
+          state.hinted[c] = words.map(function (w, r) {
+            const arr = new Array(w.length).fill(false);
+            if (isSoloMode() && state.soloDifficulty === "relaxed" && r === 1 && w.length > 1) arr[0] = true;
+            return arr;
+          });
           state.solved[c] = words.map(function (_, r) { return r === 0 || r === last; });
         }
 
@@ -2245,16 +2329,37 @@
           els.scoreboard.appendChild(card);
         });
 
-        // Solo mode has three mistake chances shared by wrong guesses, hints, and timeouts.
-        const isSolo = !online.connected && state.players.length === 1 && state.mode === "race";
+        // Solo mode: points-based session scoreboard (no lives/turn timer, only hint lock)
+        const isSolo = isSoloMode();
         if (els.soloLives) {
           els.soloLives.hidden = !isSolo;
           if (isSolo) {
-            const remaining = Math.max(0, 3 - state.soloMistakes);
-            const label = state.lang === "ar" ? "المحاولات المتبقية" : "CHANCES LEFT";
-            els.soloLives.innerHTML = '<span>' + label + '</span><span class="life-icons" aria-label="' + remaining + ' of 3 chances remaining">' +
-              [0,1,2].map(function(i){ return '<span class="life-heart' + (i < state.soloMistakes ? ' used' : '') + '">❤️</span>'; }).join("") +
-              '</span><span class="life-count">' + remaining + '/3</span>';
+            const recent = (state.soloRoundHistory || []).slice(-5).reverse();
+            const recentHtml = recent.length
+              ? '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;font-size:.7rem;color:#cbd5e1;margin-top:4px;">' +
+                recent.map(function (r) {
+                  return '<span style="padding:2px 7px;border-radius:999px;background:rgba(15,23,42,.75);border:1px solid rgba(148,163,184,.25);">R' +
+                    r.round + ': <strong>' + r.pts + '</strong>' + (r.hints ? ' (' + r.hints + 'h)' : '') + '</span>';
+                }).join("") + '</div>'
+              : '';
+            els.soloLives.style.flexDirection = "column";
+            els.soloLives.style.gap = "4px";
+            els.soloLives.style.borderColor = "rgba(56,189,248,.35)";
+            els.soloLives.style.background = "linear-gradient(135deg,rgba(14,165,233,.14),rgba(30,41,59,.78))";
+            const bests = loadSoloBests();
+            const fastestTxt = bests.fastestCleanMs ? (bests.fastestCleanMs / 1000).toFixed(1) + 's' : '—';
+            const tagTxt = (state.soloDaily ? '📅 Daily • ' : '') + state.soloDifficulty.toUpperCase();
+            els.soloLives.innerHTML =
+              '<div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center;font-size:.8rem;">' +
+              '<span style="font-size:.66rem;padding:2px 7px;border-radius:999px;background:rgba(99,102,241,.25);border:1px solid rgba(129,140,248,.45);color:#c7d2fe;">' + tagTxt + '</span>' +
+              '<span>Session: <strong style="color:#7dd3fc;">' + (state.soloSessionTotal || 0) + ' pts</strong></span>' +
+              '<span>Round Best: <strong style="color:#fde68a;">' + (state.soloSessionBest || 0) + '</strong></span>' +
+              '<span>All-Time: <strong style="color:#6ee7b7;">' + bests.highScore + '</strong></span>' +
+              '<span>Fast Clean: <strong>' + fastestTxt + '</strong></span>' +
+              '<button type="button" id="btn-open-recap" style="appearance:none;border:1px solid rgba(148,163,184,.35);background:rgba(30,41,59,.9);color:#e2e8f0;font-size:.68rem;font-weight:800;padding:3px 8px;border-radius:999px;cursor:pointer;">Recap (' + (state.soloSessionRounds || 0) + ')</button>' +
+              '</div>' + recentHtml;
+            const recapBtn = document.getElementById("btn-open-recap");
+            if (recapBtn) recapBtn.addEventListener("click", openRecapModal);
           }
         }
 
@@ -2461,7 +2566,7 @@
           const canAct = !state.roundOver && !locked && !done;
           els.guessInput.disabled = !canAct;
           els.btnGo.disabled = !canAct;
-          els.btnHint.disabled = !canAct;
+          els.btnHint.disabled = !canAct || (isSoloMode() && state.soloDifficulty === "hard");
           const remSec = Math.ceil((lockedUntil - Date.now()) / 1000);
           els.guessInput.placeholder = done
             ? "Finished! Waiting for others..."
@@ -2644,12 +2749,58 @@
         }
         state.scores[winner] = (state.scores[winner] || 0) + 1;
         state.winnerIndex = winner;
+        let soloBonusNote = "";
+        if (isSoloMode()) {
+          const hints = state.hintsUsed[0] || 0;
+          const misses = state.soloMissesThisRound || 0;
+          const elapsedMs = Math.max(0, Date.now() - (state.soloRoundStartMs || Date.now()));
+          let bonus = 0;
+          if (hints === 0 && misses === 0) {
+            bonus = 250;
+            soloBonusNote = " • Perfect Chain +250!";
+          } else if (hints === 0) {
+            bonus = 150;
+            soloBonusNote = " • No-Hint +150!";
+          }
+          state.sprintPoints[0] = (state.sprintPoints[0] || 0) + bonus;
+          const pts = state.sprintPoints[0] || 0;
+          state.soloSessionTotal = (state.soloSessionTotal || 0) + pts;
+          state.soloSessionBest = Math.max(state.soloSessionBest || 0, pts);
+          state.soloSessionRounds = (state.soloSessionRounds || 0) + 1;
+          state.soloRoundHistory.push({
+            round: state.soloSessionRounds,
+            pts: pts,
+            hints: hints,
+            misses: misses,
+            bonus: bonus,
+            ms: elapsedMs,
+            ref: state.currentRefs[0] || "",
+            daily: !!state.soloDaily
+          });
+
+          const bests = loadSoloBests();
+          bests.highScore = Math.max(bests.highScore || 0, pts);
+          bests.bestStreak = Math.max(bests.bestStreak || 0, state.soloBestStreakThisSession || 0);
+          if (hints === 0 && misses === 0 && (!bests.fastestCleanMs || elapsedMs < bests.fastestCleanMs)) {
+            bests.fastestCleanMs = elapsedMs;
+          }
+          if (state.soloDaily) {
+            const today = getTodayKey();
+            if (bests.lastDailyDate !== today) {
+              bests.dailyStreak = (bests.dailyStreak || 0) + 1;
+              bests.lastDailyDate = today;
+            }
+          }
+          saveSoloBests(bests);
+        }
         render();
         updateTimerUI();
         launchConfetti();
         openWinModal(
-          playerName(winner) + " Wins!",
-          "Won with " + (state.sprintPoints[winner] || 0) + " pts (" + (state.hintsUsed[winner] || 0) + " hints)!",
+          isSoloMode() ? "Round Complete!" : playerName(winner) + " Wins!",
+          isSoloMode()
+            ? "Scored " + (state.sprintPoints[0] || 0) + " pts" + soloBonusNote + " • Session: " + state.soloSessionTotal + " pts"
+            : "Won with " + (state.sprintPoints[winner] || 0) + " pts (" + (state.hintsUsed[winner] || 0) + " hints)!",
           "🏆"
         );
         publishState();
@@ -2672,6 +2823,10 @@
           state.revealed[pIdx][row] = target.length;
           state.solved[pIdx][row] = true;
           state.streaks[pIdx] = (state.streaks[pIdx] || 0) + 1;
+          if (isSoloMode()) {
+            state.soloTotalGuesses = (state.soloTotalGuesses || 0) + 1;
+            state.soloBestStreakThisSession = Math.max(state.soloBestStreakThisSession || 0, state.streaks[pIdx]);
+          }
           state.strikes[pIdx] = 0;
           state.lockReasons[pIdx] = "";
           const mult = Math.min(3, 1 + (state.streaks[pIdx] - 1) * 0.5);
@@ -2695,18 +2850,32 @@
           }
           state.timeLeft = TURN_DURATION;
           updateTimerUI();
-          const solveMsg = 'Solved "' + target + '" (+' + earned + ' pts, ' + mult + 'x)! Timer reset to ' + TURN_DURATION + 's.';
+          const solveMsg = isSoloMode()
+            ? 'Solved "' + target + '" (+' + earned + ' pts, ' + mult + 'x)!'
+            : 'Solved "' + target + '" (+' + earned + ' pts, ' + mult + 'x)! Timer reset to ' + TURN_DURATION + 's.';
           if (pIdx === 0 || isLocalPassAndPlay()) setFeedback(solveMsg, "success");
           else sendPrivateFeedback(pIdx, solveMsg, "success");
         } else {
-          const lockSec = getLockoutSeconds(state.strikes[pIdx] || 0);
-          state.strikes[pIdx] = (state.strikes[pIdx] || 0) + 1;
           state.streaks[pIdx] = 0;
-          state.cooldownUntil[pIdx] = now + lockSec * 1000;
-          state.lockReasons[pIdx] = "wrong";
-          const missMsg = "Missed (wrong guess)! Locked for " + lockSec + "s.";
-          if (pIdx === 0 || isLocalPassAndPlay()) setFeedback(missMsg, "error");
-          else sendPrivateFeedback(pIdx, missMsg, "error");
+          if (isSoloMode()) {
+            state.soloTotalGuesses = (state.soloTotalGuesses || 0) + 1;
+            state.soloTotalMisses = (state.soloTotalMisses || 0) + 1;
+            state.soloMissesThisRound = (state.soloMissesThisRound || 0) + 1;
+            if (state.soloDifficulty === "hard") {
+              state.sprintPoints[0] = Math.max(0, (state.sprintPoints[0] || 0) - 25);
+              setFeedback("Missed (-25 pts)! Streak reset — try again.", "error");
+            } else {
+              setFeedback("Missed! Streak reset — try again.", "error");
+            }
+          } else {
+            const lockSec = getLockoutSeconds(state.strikes[pIdx] || 0);
+            state.strikes[pIdx] = (state.strikes[pIdx] || 0) + 1;
+            state.cooldownUntil[pIdx] = now + lockSec * 1000;
+            state.lockReasons[pIdx] = "wrong";
+            const missMsg = "Missed (wrong guess)! Locked for " + lockSec + "s.";
+            if (pIdx === 0 || isLocalPassAndPlay()) setFeedback(missMsg, "error");
+            else sendPrivateFeedback(pIdx, missMsg, "error");
+          }
         }
         render();
         applyPermissions();
@@ -2865,6 +3034,43 @@
         els.winModal.classList.remove("open", "solo-gameover");
       }
 
+      function openRecapModal() {
+        const modal = document.getElementById("recap-modal");
+        const body = document.getElementById("recap-body");
+        if (!modal || !body) return;
+        const rounds = state.soloSessionRounds || 0;
+        const avg = rounds ? Math.round((state.soloSessionTotal || 0) / rounds) : 0;
+        const acc = state.soloTotalGuesses
+          ? Math.round(((state.soloTotalGuesses - state.soloTotalMisses) / state.soloTotalGuesses) * 100)
+          : 100;
+        const bests = loadSoloBests();
+        const rowsHtml = (state.soloRoundHistory || []).length
+          ? state.soloRoundHistory.map(function (r) {
+              return '<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:8px;background:rgba(15,23,42,.7);border:1px solid rgba(148,163,184,.2);font-size:.78rem;">' +
+                '<span><strong>R' + r.round + '</strong> ' + escapeHtml(r.ref) + (r.daily ? ' 📅' : '') + '</span>' +
+                '<span style="color:#fde68a;font-weight:800;">' + r.pts + ' pts</span>' +
+                '</div>';
+            }).join("")
+          : '<div style="color:#94a3b8;font-size:.82rem;">No completed rounds yet in this session.</div>';
+
+        body.innerHTML =
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
+            '<div class="example-box" style="text-align:center;"><div class="example-ref">Session Total</div><div style="font-size:1.1rem;font-weight:900;">' + (state.soloSessionTotal || 0) + ' pts</div></div>' +
+            '<div class="example-box" style="text-align:center;"><div class="example-ref">Avg / Round</div><div style="font-size:1.1rem;font-weight:900;">' + avg + ' pts</div></div>' +
+            '<div class="example-box" style="text-align:center;"><div class="example-ref">Accuracy</div><div style="font-size:1.1rem;font-weight:900;">' + acc + '%</div></div>' +
+            '<div class="example-box" style="text-align:center;"><div class="example-ref">Daily Streak</div><div style="font-size:1.1rem;font-weight:900;">' + (bests.dailyStreak || 0) + ' 🔥</div></div>' +
+          '</div>' +
+          '<div style="display:flex;flex-direction:column;gap:5px;max-height:180px;overflow-y:auto;margin-top:4px;">' + rowsHtml + '</div>';
+        modal.classList.add("open");
+      }
+
+      const btnCloseRecap = document.getElementById("btn-close-recap");
+      const btnRecapOk = document.getElementById("btn-recap-ok");
+      const recapModalEl = document.getElementById("recap-modal");
+      if (btnCloseRecap) btnCloseRecap.addEventListener("click", function () { recapModalEl.classList.remove("open"); });
+      if (btnRecapOk) btnRecapOk.addEventListener("click", function () { recapModalEl.classList.remove("open"); });
+      if (recapModalEl) recapModalEl.addEventListener("click", function (e) { if (e.target === recapModalEl) recapModalEl.classList.remove("open"); });
+
       let particles = [];
       let confettiActive = false;
 
@@ -2930,6 +3136,8 @@
       // =====================================================================
       function renderLocalInputs() {
         const count = parseInt(els.localPlayerCount.value, 10) || 2;
+        const soloOpts = document.getElementById("solo-options-group");
+        if (soloOpts) soloOpts.hidden = count !== 1;
         els.localNamesGrid.innerHTML = "";
         for (let i = 0; i < count; i++) {
           const inp = document.createElement("input");
@@ -3179,6 +3387,17 @@
         online.isLocal = true;
         online.connected = false;
         online.host = true;
+        state.soloSessionTotal = 0;
+        state.soloSessionBest = 0;
+        state.soloSessionRounds = 0;
+        state.soloRoundHistory = [];
+        state.soloTotalMisses = 0;
+        state.soloTotalGuesses = 0;
+        state.soloBestStreakThisSession = 0;
+        const diffEl = document.getElementById("solo-difficulty");
+        const dailyEl = document.getElementById("solo-daily-toggle");
+        state.soloDifficulty = diffEl ? diffEl.value : "standard";
+        state.soloDaily = !!(dailyEl && dailyEl.checked);
         els.onlineOverlay.style.display = "none";
         startNewGame();
       });
