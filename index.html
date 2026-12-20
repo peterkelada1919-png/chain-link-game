@@ -1209,6 +1209,17 @@
       border: 1px solid rgba(251, 113, 133, 0.55);
       border-radius: 999px;
       padding: 1px 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      max-width: 100%;
+    }
+    .lock-reason-tag {
+      font-size: 0.58rem;
+      opacity: 0.92;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
   </style>
 </head>
@@ -1913,6 +1924,7 @@
         hintsUsed: [],
         finishOrder: [],
         finishedAt: [],
+        lockReasons: [],
         handoffPending: false
       };
 
@@ -1920,6 +1932,16 @@
       const SPRINT_BASE_WORD_PTS = 100;
       const SPRINT_HINT_PENALTY_PTS = 30;
       const SPRINT_FIRST_FINISH_BONUS = 250;
+
+      function lockReasonText(reason) {
+        if (reason === "hint") {
+          return state.lang === "ar" ? "عقوبة تلميح" : "hint penalty";
+        }
+        if (reason === "wrong") {
+          return state.lang === "ar" ? "إجابة خاطئة" : "wrong guess";
+        }
+        return state.lang === "ar" ? "قفل مؤقت" : "cooldown";
+      }
 
       function isLocalPassAndPlay() {
         return online.isLocal && state.mode === "race" && state.players.length > 1;
@@ -2128,6 +2150,7 @@
         state.hintsUsed = state.players.map(function () { return 0; });
         state.finishOrder = [];
         state.finishedAt = state.players.map(function () { return 0; });
+        state.lockReasons = state.players.map(function () { return ""; });
 
         state.currentChains = picked.map(function (i) { return getPool()[i].words.slice(); });
         state.currentRefs = picked.map(function (i) { return getPool()[i].ref; });
@@ -2153,7 +2176,17 @@
         }
 
         els.guessInput.value = "";
-        setFeedback("Round " + state.roundNumber + ": " + (state.category === "classic" ? "Fresh Classic puzzles! " : "Fresh NKJV verses! ") + playerName(0) + " goes first.", "");
+        if (isSprintMode()) {
+          const sprintBanner = state.lang === "ar"
+            ? "جولة " + state.roundNumber + ": يبدأ جميع اللاعبين معاً!"
+            : "Round " + state.roundNumber + ": " + (state.category === "classic" ? "Fresh Classic puzzles! " : "Fresh NKJV verses! ") + "All players start together!";
+          setFeedback(sprintBanner, "");
+        } else {
+          const turnBanner = state.lang === "ar"
+            ? "جولة " + state.roundNumber + ": يبدأ " + playerName(0) + "."
+            : "Round " + state.roundNumber + ": " + (state.category === "classic" ? "Fresh Classic puzzles! " : "Fresh NKJV verses! ") + playerName(0) + " goes first.";
+          setFeedback(turnBanner, "");
+        }
         render();
         startTimer();
         applyPermissions();
@@ -2176,9 +2209,9 @@
           els.modeSub.textContent = T().coopSub(state.players.length);
         }
 
-        // Dynamic Scoreboard (pin your own card first in online race, matching your column)
-        const myScoreIdx = state.mode === "race" && online.connected && !online.isLocal
-          ? online.playerIndex
+        // Dynamic Scoreboard (pin active player first in Pass & Play, or your own card in online race)
+        const myScoreIdx = state.mode === "race" && state.players.length > 1
+          ? (isLocalPassAndPlay() ? state.activePlayer : (online.connected && !online.isLocal ? online.playerIndex : -1))
           : -1;
         let scoreOrder = state.players.map(function (_, i) { return i; });
         if (myScoreIdx >= 0 && myScoreIdx < state.players.length) {
@@ -2191,7 +2224,7 @@
           const col = pColor(idx);
           const card = document.createElement("div");
           const isActive = !state.roundOver && state.mode === "race" && (isSprintMode() ? idx === (isLocalPassAndPlay() ? state.activePlayer : online.playerIndex) : state.activePlayer === idx);
-          const isPinnedScore = state.mode === "race" && online.connected && !online.isLocal && idx === myScoreIdx;
+          const isPinnedScore = state.mode === "race" && state.players.length > 1 && idx === myScoreIdx;
           card.className = "score-card" + (isActive ? " active" : "") + (isPinnedScore ? " pinned-you" : "");
           card.dataset.playerIdx = String(idx);
           card.style.setProperty("--p-color", col.color);
@@ -2202,7 +2235,7 @@
           const sprintExtra = isSprintMode()
             ? '<div class="sprint-stats"><span>' + (state.sprintPoints[idx] || 0) + ' pts</span>' +
               ((state.streaks[idx] || 0) >= 2 ? '<span class="streak-pill">🔥 ' + state.streaks[idx] + 'x</span>' : '') +
-              '<span class="lock-pill" data-lock-idx="' + idx + '"' + (remLock > 0 ? '' : ' hidden') + '>🔒 ' + remLock + 's</span>' +
+              '<span class="lock-pill" data-lock-idx="' + idx + '" title="' + escapeHtml(lockReasonText((state.lockReasons && state.lockReasons[idx]) || "")) + '"' + (remLock > 0 ? '' : ' hidden') + '>🔒 ' + remLock + 's <span class="lock-reason-tag">(' + escapeHtml(lockReasonText((state.lockReasons && state.lockReasons[idx]) || "")) + ')</span></span>' +
               '</div>'
             : '';
           card.innerHTML =
@@ -2227,10 +2260,9 @@
 
         // Dynamic Board
         const numCols = state.currentChains.length;
-        // Only pin a column for a remote online player. In local pass-and-play,
-        // keep every player's column in its natural order so the active turn can move.
-        const myCol = state.mode === "race" && online.connected && !online.isLocal
-          ? online.playerIndex
+        // Pin the active player's column in Pass & Play, or the remote player's column in online race.
+        const myCol = state.mode === "race" && numCols > 1
+          ? (isLocalPassAndPlay() ? state.activePlayer : (online.connected && !online.isLocal ? online.playerIndex : -1))
           : -1;
 
         let colOrder = [];
@@ -2249,8 +2281,8 @@
           const roundKey = state.roundNumber + ":" + state.mode + ":" + numCols;
           const shouldAnim = online.animatedRoundKey !== roundKey;
           const colEl = document.createElement("div");
-          const isActiveCol = !state.roundOver && state.activeCol === c;
-          const isPinned = state.mode === "race" && online.connected && !online.isLocal && c === myCol;
+          const isActiveCol = !state.roundOver && (isLocalPassAndPlay() ? state.activePlayer === c : state.activeCol === c);
+          const isPinned = state.mode === "race" && numCols > 1 && c === myCol;
           colEl.className = "column" + (shouldAnim ? " enter-anim" : "") + (isActiveCol ? " active-col" : "") + (isPinned ? " pinned-you" : "");
           colEl.style.setProperty("--p-color", colStyle.color);
           colEl.style.setProperty("--p-bg", colStyle.bg);
@@ -2260,7 +2292,10 @@
           const words = state.currentChains[c] || [];
           const nextRow = getNextUnsolvedRow(c);
           const solvedCount = state.solved[c] ? state.solved[c].filter(Boolean).length : 0;
-          const youSuffix = online.connected && !online.isLocal && state.mode === "race" && c === online.playerIndex ? " (You)" : "";
+          const youSuffix = state.mode === "race" && (
+            (online.connected && !online.isLocal && c === online.playerIndex) ||
+            (isLocalPassAndPlay() && c === state.activePlayer)
+          ) ? T().you : "";
           const colLabel = state.mode === "coop" ? T().versePrefix + String.fromCharCode(65 + c) : playerName(c) + youSuffix;
 
           const header = document.createElement("div");
@@ -2380,6 +2415,10 @@
         });
 
         online.animatedRoundKey = state.roundNumber + ":" + state.mode + ":" + numCols;
+        if (isLocalPassAndPlay()) {
+          els.board.scrollLeft = 0;
+          els.scoreboard.scrollLeft = 0;
+        }
 
         // Dock styling
         const activeTheme = state.mode === "coop" ? { color: "#34d399" } : pColor(state.activePlayer);
@@ -2411,30 +2450,37 @@
       }
 
       function applyPermissions() {
-        if (!online.connected || online.isLocal) {
-          els.guessInput.disabled = state.roundOver;
-          els.btnGo.disabled = state.roundOver;
-          els.btnHint.disabled = state.roundOver;
-          els.modeRace.disabled = false;
-          els.modeCoop.disabled = false;
-          els.btnNewGame.disabled = false;
-          els.btnResetHistory.disabled = false;
-          els.guessInput.placeholder = T().typeWord;
-          return;
-        }
+        const isOnlineGuest = online.connected && !online.isLocal && !online.host;
         if (isSprintMode()) {
-          const lockedUntil = state.cooldownUntil[online.playerIndex] || 0;
+          const myIdx = isLocalPassAndPlay() ? state.activePlayer : online.playerIndex;
+          const lockedUntil = state.cooldownUntil[myIdx] || 0;
           const locked = lockedUntil > Date.now();
-          const done = (state.finishOrder || []).indexOf(online.playerIndex) !== -1;
+          const reason = (state.lockReasons && state.lockReasons[myIdx]) || "";
+          const reasonTxt = lockReasonText(reason);
+          const done = (state.finishOrder || []).indexOf(myIdx) !== -1;
           const canAct = !state.roundOver && !locked && !done;
           els.guessInput.disabled = !canAct;
           els.btnGo.disabled = !canAct;
           els.btnHint.disabled = !canAct;
+          const remSec = Math.ceil((lockedUntil - Date.now()) / 1000);
           els.guessInput.placeholder = done
             ? "Finished! Waiting for others..."
             : locked
-              ? "Locked... (" + Math.ceil((lockedUntil - Date.now()) / 1000) + "s)"
+              ? (state.lang === "ar" ? "مقفل (" + reasonTxt + ") • " + remSec + "ث" : "Locked (" + reasonTxt + ") • " + remSec + "s")
               : T().typeWord;
+          if (locked && !state.roundOver) {
+            const lockBanner = state.lang === "ar"
+              ? "أنت مقفل بسبب " + reasonTxt + " (" + remSec + "ث)"
+              : "Locked: " + reasonTxt + " (" + remSec + "s left)";
+            setFeedback(lockBanner, reason === "hint" ? "hint" : "error");
+          } else if (!state.roundOver && (els.feedbackBar.textContent.indexOf("Locked:") === 0 || els.feedbackBar.textContent.indexOf("أنت مقفل") === 0)) {
+            setFeedback(state.lang === "ar" ? "السباق جارٍ! ركّز على سلسلتك." : "Race is live! Focus on your own chain.", "");
+          }
+        } else if (!online.connected || online.isLocal) {
+          els.guessInput.disabled = state.roundOver;
+          els.btnGo.disabled = state.roundOver;
+          els.btnHint.disabled = state.roundOver;
+          els.guessInput.placeholder = T().typeWord;
         } else {
           const canAct = state.mode === "coop" || state.activePlayer === online.playerIndex;
           els.guessInput.disabled = state.roundOver || !canAct;
@@ -2442,11 +2488,11 @@
           els.btnHint.disabled = state.roundOver || !canAct;
           els.guessInput.placeholder = canAct ? T().typeWord : T().waitingFor(playerName(state.activePlayer));
         }
-        els.modeRace.disabled = !online.host;
-        els.modeCoop.disabled = !online.host;
-        els.btnNewGame.disabled = !online.host;
-        els.btnResetHistory.disabled = !online.host;
-        els.btnWinNext.style.display = online.host ? "" : "none";
+        els.modeRace.disabled = isOnlineGuest;
+        els.modeCoop.disabled = isOnlineGuest;
+        els.btnNewGame.disabled = isOnlineGuest;
+        els.btnResetHistory.disabled = isOnlineGuest;
+        els.btnWinNext.style.display = !isOnlineGuest ? "" : "none";
       }
 
       // =====================================================================
@@ -2627,6 +2673,7 @@
           state.solved[pIdx][row] = true;
           state.streaks[pIdx] = (state.streaks[pIdx] || 0) + 1;
           state.strikes[pIdx] = 0;
+          state.lockReasons[pIdx] = "";
           const mult = Math.min(3, 1 + (state.streaks[pIdx] - 1) * 0.5);
           const earned = Math.round(SPRINT_BASE_WORD_PTS * mult);
           state.sprintPoints[pIdx] = (state.sprintPoints[pIdx] || 0) + earned;
@@ -2656,8 +2703,9 @@
           state.strikes[pIdx] = (state.strikes[pIdx] || 0) + 1;
           state.streaks[pIdx] = 0;
           state.cooldownUntil[pIdx] = now + lockSec * 1000;
-          const missMsg = "Missed! Locked for " + lockSec + "s.";
-          if (pIdx === 0) setFeedback(missMsg, "error");
+          state.lockReasons[pIdx] = "wrong";
+          const missMsg = "Missed (wrong guess)! Locked for " + lockSec + "s.";
+          if (pIdx === 0 || isLocalPassAndPlay()) setFeedback(missMsg, "error");
           else sendPrivateFeedback(pIdx, missMsg, "error");
         }
         render();
@@ -2686,6 +2734,7 @@
         const lockSec = getLockoutSeconds(state.strikes[pIdx] || 0);
         state.strikes[pIdx] = (state.strikes[pIdx] || 0) + 1;
         state.cooldownUntil[pIdx] = now + lockSec * 1000;
+        state.lockReasons[pIdx] = "hint";
 
         if (state.revealed[pIdx][row] === target.length) {
           state.solved[pIdx][row] = true;
@@ -2699,7 +2748,7 @@
           }
         }
         const hintMsg = 'Hint used (-' + SPRINT_HINT_PENALTY_PTS + ' pts, ' + lockSec + 's lock).';
-        if (pIdx === 0) setFeedback(hintMsg, "hint");
+        if (pIdx === 0 || isLocalPassAndPlay()) setFeedback(hintMsg, "hint");
         else sendPrivateFeedback(pIdx, hintMsg, "hint");
         render();
         applyPermissions();
@@ -2964,7 +3013,8 @@
             cooldownUntil: state.cooldownUntil,
             hintsUsed: state.hintsUsed,
             finishOrder: state.finishOrder,
-            finishedAt: state.finishedAt
+            finishedAt: state.finishedAt,
+            lockReasons: state.lockReasons
           },
           feedback: isSprintMode() ? "Race is live! Focus on your own chain." : els.feedbackBar.textContent,
           feedbackClass: isSprintMode() ? "feedback" : els.feedbackBar.className
@@ -3509,8 +3559,10 @@
             const until = (state.cooldownUntil && state.cooldownUntil[idx]) || 0;
             const rem = Math.max(0, Math.ceil((until - now) / 1000));
             if (rem > 0) {
+              const reasonTxt = lockReasonText((state.lockReasons && state.lockReasons[idx]) || "");
               el.hidden = false;
-              el.textContent = "🔒 " + rem + "s";
+              el.title = reasonTxt;
+              el.innerHTML = "🔒 " + rem + "s <span class=\"lock-reason-tag\">(" + escapeHtml(reasonTxt) + ")</span>";
             } else {
               el.hidden = true;
             }
