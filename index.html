@@ -233,6 +233,41 @@
       gap: 7px;
       align-items: stretch;
     }
+    .scoreboard.scroll-row {
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      gap: 8px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x proximity;
+      padding: 2px 2px 6px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148,163,184,0.45) transparent;
+    }
+    .scoreboard.scroll-row::-webkit-scrollbar { height: 5px; }
+    .scoreboard.scroll-row::-webkit-scrollbar-thumb {
+      background: rgba(148,163,184,0.45);
+      border-radius: 999px;
+    }
+    .scoreboard.scroll-row .score-card {
+      flex: 0 0 138px;
+      min-width: 124px;
+      scroll-snap-align: start;
+    }
+    .scoreboard.scroll-row .score-card.pinned-you {
+      position: sticky;
+      left: 0;
+      z-index: 6;
+      background: linear-gradient(155deg, rgba(22,32,52,0.97), rgba(10,17,34,0.97));
+      box-shadow: 10px 0 20px rgba(0, 0, 0, 0.5);
+    }
+    html[dir="rtl"] .scoreboard.scroll-row .score-card.pinned-you {
+      left: auto;
+      right: 0;
+      box-shadow: -10px 0 20px rgba(0, 0, 0, 0.5);
+    }
 
     .score-card {
       background: var(--card-bg);
@@ -741,7 +776,15 @@
 
     .guess-input:focus { border-color: var(--active-color); }
     .guess-input::placeholder { color: #64748b; letter-spacing: 0.04em; font-size: 0.85rem; }
-    .guess-input:disabled, .btn-hint:disabled, .btn-go:disabled { opacity: 0.5; cursor: not-allowed; }
+    .guess-input:disabled, .btn-hint:disabled, .btn-go:disabled {
+      opacity: 0.45;
+      filter: grayscale(1);
+      cursor: not-allowed;
+    }
+    .btn-hint:disabled {
+      background: #475569;
+      color: #cbd5e1;
+    }
 
     .btn-hint {
       appearance: none;
@@ -1564,7 +1607,7 @@
             '<p>Each column is a <strong>7-word phrase</strong> with its title/reference in gold at the top (choose <strong>Classic</strong> everyday chains or <strong>Bible Challenge</strong> New Testament verses). Words <strong>1 (top)</strong> and <strong>7 (bottom)</strong> are shown as anchors.</p>' +
             '<div class="example-box"><div class="example-ref">John 3:16 (NKJV)</div><div>FOR → <strong>GOD → SO → LOVED → THE → WORLD</strong> → THAT</div></div>' +
             '<p><strong>Online Race &amp; Pass &amp; Play (Sprint Rules):</strong> Everyone races on the <strong>exact same chain</strong> with other players\' words hidden. Each correct word awards <strong>100 pts × streak multiplier</strong> (up to 3×) and <strong>resets the 30s timer</strong>. Finishing first adds a <strong>+250 pt bonus</strong>.</p>' +
-            '<p><strong>Penalties &amp; Privacy:</strong> A <strong>wrong guess</strong> breaks your streak and triggers an escalating lockout (<strong>3s → 6s → 12s → 20s</strong>). A <strong>Hint</strong> reveals the next letter, costs <strong>-30 pts</strong>, breaks your streak, adds a lockout, and counts against you in tie-breakers. Guesses, misses, and hints stay private to you.</p>' +
+            '<p><strong>Penalties &amp; Privacy:</strong> A <strong>wrong guess</strong> breaks your streak and triggers an escalating lockout (<strong>2s → 4s → 6s → 10s</strong>). A <strong>Hint</strong> reveals the next letter, costs <strong>-30 pts</strong>, breaks your streak, adds a lockout, and counts against you in tie-breakers. Guesses, misses, and hints stay private to you.</p>' +
             '<p><strong>Pass &amp; Play Handoff:</strong> When your 30s timer ends (or you finish your chain), a blurred <strong>Pass the Phone</strong> screen appears so the next player can tap ready before their 30s starts.</p>' +
             '<p><strong>Solo &amp; Co-op:</strong> Playing alone gives you <strong>3 chances</strong> (hearts). In <strong>Co-op Mode</strong>, everyone works together on two shared chains without turn skips.</p>',
           newGameArrow: "New Game →",
@@ -1645,7 +1688,7 @@
             '<p>كل عمود هو عبارة من <strong>٧ كلمات</strong> مع عنوانها/شاهدها باللون الذهبي في الأعلى (اختر <strong>كلاسيك</strong> أو <strong>تحدي الكتاب المقدس</strong>). الكلمة <strong>الأولى</strong> و<strong>الأخيرة</strong> ظاهرتان كمرجع.</p>' +
             '<div class="example-box"><div class="example-ref">يوحنا ٣:١٦</div><div>لانه ← <strong>هكذا ← احب ← الله ← العالم ← حتى</strong> ← بذل</div></div>' +
             '<p><strong>السباق الأونلاين واللعب على جهاز واحد:</strong> يتنافس الجميع على <strong>نفس السلسلة</strong> مع إخفاء كلمات الآخرين. كل كلمة صحيحة تمنح <strong>١٠٠ نقطة × مضاعف السلسلة</strong> (حتى ٣×) و<strong>تعيد مؤقت الـ ٣٠ ثانية</strong>. أول من ينتهي يحصل على <strong>+٢٥٠ نقطة إضافية</strong>.</p>' +
-            '<p><strong>العقوبات والخصوصية:</strong> <strong>الإجابة الخاطئة</strong> تكسر سلسلتك وتقفل اللعب تصاعدياً (<strong>٣ث ← ٦ث ← ١٢ث ← ٢٠ث</strong>). استخدام <strong>تلميح</strong> يكشف الحرف التالي، يخصم <strong>٣٠ نقطة</strong>، يكسر السلسلة، ويطبق القفل ويُحسب ضدك عند التعادل. تظل إجاباتك وتلميحاتك خاصة بك فقط.</p>' +
+            '<p><strong>العقوبات والخصوصية:</strong> <strong>الإجابة الخاطئة</strong> تكسر سلسلتك وتقفل اللعب تصاعدياً (<strong>٢ث ← ٤ث ← ٦ث ← ١٠ث</strong>). استخدام <strong>تلميح</strong> يكشف الحرف التالي، يخصم <strong>٣٠ نقطة</strong>، يكسر السلسلة، ويطبق القفل ويُحسب ضدك عند التعادل. تظل إجاباتك وتلميحاتك خاصة بك فقط.</p>' +
             '<p><strong>تسليم الهاتف:</strong> عند انتهاء الـ ٣٠ ثانية (أو إنهاء سلسلتك)، تظهر شاشة <strong>مرّر الهاتف</strong> لإخفاء اللوحة حتى يكون اللاعب التالي مستعداً.</p>' +
             '<p><strong>الفردي والتعاون:</strong> في الوضع الفردي لديك <strong>٣ محاولات</strong>. وفي <strong>وضع التعاون</strong> يعمل الجميع معاً على سلسلتين مشتركتين.</p>',
           newGameArrow: "لعبة جديدة ←",
@@ -1873,7 +1916,7 @@
         handoffPending: false
       };
 
-      const SPRINT_LOCKOUTS = [3, 6, 12, 20];
+      const SPRINT_LOCKOUTS = [2, 4, 6, 10];
       const SPRINT_BASE_WORD_PTS = 100;
       const SPRINT_HINT_PENALTY_PTS = 30;
       const SPRINT_FIRST_FINISH_BONUS = 250;
@@ -2133,21 +2176,33 @@
           els.modeSub.textContent = T().coopSub(state.players.length);
         }
 
-        // Dynamic Scoreboard
+        // Dynamic Scoreboard (pin your own card first in online race, matching your column)
+        const myScoreIdx = state.mode === "race" && online.connected && !online.isLocal
+          ? online.playerIndex
+          : -1;
+        let scoreOrder = state.players.map(function (_, i) { return i; });
+        if (myScoreIdx >= 0 && myScoreIdx < state.players.length) {
+          scoreOrder = [myScoreIdx].concat(scoreOrder.filter(function (x) { return x !== myScoreIdx; }));
+        }
+        els.scoreboard.className = state.mode === "race" && state.players.length > 2 ? "scoreboard scroll-row" : "scoreboard";
         els.scoreboard.innerHTML = "";
-        state.players.forEach(function (pl, idx) {
+        scoreOrder.forEach(function (idx) {
+          const pl = state.players[idx];
           const col = pColor(idx);
           const card = document.createElement("div");
-          const isActive = !state.roundOver && state.mode === "race" && state.activePlayer === idx;
-          card.className = "score-card" + (isActive ? " active" : "");
+          const isActive = !state.roundOver && state.mode === "race" && (isSprintMode() ? idx === (isLocalPassAndPlay() ? state.activePlayer : online.playerIndex) : state.activePlayer === idx);
+          const isPinnedScore = state.mode === "race" && online.connected && !online.isLocal && idx === myScoreIdx;
+          card.className = "score-card" + (isActive ? " active" : "") + (isPinnedScore ? " pinned-you" : "");
+          card.dataset.playerIdx = String(idx);
           card.style.setProperty("--p-color", col.color);
           card.style.setProperty("--p-glow", col.glow);
 
-          const isYou = online.connected && online.playerIndex === idx ? T().you : "";
+          const isYou = online.connected && !online.isLocal && online.playerIndex === idx ? T().you : "";
+          const remLock = Math.max(0, Math.ceil(((state.cooldownUntil[idx] || 0) - Date.now()) / 1000));
           const sprintExtra = isSprintMode()
             ? '<div class="sprint-stats"><span>' + (state.sprintPoints[idx] || 0) + ' pts</span>' +
               ((state.streaks[idx] || 0) >= 2 ? '<span class="streak-pill">🔥 ' + state.streaks[idx] + 'x</span>' : '') +
-              ((state.cooldownUntil[idx] || 0) > Date.now() ? '<span class="lock-pill">🔒 ' + Math.ceil(((state.cooldownUntil[idx] || 0) - Date.now()) / 1000) + 's</span>' : '') +
+              '<span class="lock-pill" data-lock-idx="' + idx + '"' + (remLock > 0 ? '' : ' hidden') + '>🔒 ' + remLock + 's</span>' +
               '</div>'
             : '';
           card.innerHTML =
@@ -2334,9 +2389,12 @@
           els.activePrompt.textContent = "Round complete! Tap New Game.";
           els.turnPill.textContent = "Finished";
         } else {
-          const nextRow = getNextUnsolvedRow(state.activeCol);
-          const word = nextRow !== -1 ? state.currentChains[state.activeCol][nextRow] : "";
-          const prevWord = nextRow > 0 ? state.currentChains[state.activeCol][nextRow - 1] : "";
+          const promptCol = isSprintMode()
+            ? (isLocalPassAndPlay() ? state.activePlayer : online.playerIndex)
+            : state.activeCol;
+          const nextRow = getNextUnsolvedRow(promptCol);
+          const word = nextRow !== -1 && state.currentChains[promptCol] ? state.currentChains[promptCol][nextRow] : "";
+          const prevWord = nextRow > 0 && state.currentChains[promptCol] ? state.currentChains[promptCol][nextRow - 1] : "";
           els.activePrompt.textContent = word
             ? prevWord + " → " + "_".repeat(word.length) + " (" + word.length + ")"
             : "All solved!";
@@ -3445,6 +3503,18 @@
       setInterval(function () {
         if (state.started && !state.roundOver && isSprintMode()) {
           applyPermissions();
+          const now = Date.now();
+          document.querySelectorAll("[data-lock-idx]").forEach(function (el) {
+            const idx = parseInt(el.getAttribute("data-lock-idx"), 10);
+            const until = (state.cooldownUntil && state.cooldownUntil[idx]) || 0;
+            const rem = Math.max(0, Math.ceil((until - now) / 1000));
+            if (rem > 0) {
+              el.hidden = false;
+              el.textContent = "🔒 " + rem + "s";
+            } else {
+              el.hidden = true;
+            }
+          });
         }
       }, 250);
       window.__verseWeaveBound = true;
