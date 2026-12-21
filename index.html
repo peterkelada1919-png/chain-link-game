@@ -1236,7 +1236,16 @@
           <div class="field-label">CHOOSE YOUR PUZZLE COLLECTION</div>
           <div class="category-options">
             <button type="button" class="category-btn active" id="category-classic" aria-pressed="true"><span>🧩</span><strong>Classic</strong><small>Everyday word chains</small></button>
-            <button type="button" class="category-btn" id="category-bible" aria-pressed="false"><span>📖</span><strong>Bible Challenge</strong><small>New Testament phrases</small></button>
+            <button type="button" class="category-btn" id="category-bible" aria-pressed="false"><span>📖</span><strong>Bible Challenge</strong><small>90 New Testament verses</small></button>
+          </div>
+          <div id="bible-set-wrap" style="margin-top:8px;" hidden>
+            <label class="field-label" for="bible-set-select">Verse Set (3 Months)</label>
+            <select id="bible-set-select">
+              <option value="all" selected>Shuffle All 3 Months (90 verses)</option>
+              <option value="0">Month 1 Set (30 verses)</option>
+              <option value="1">Month 2 Set (30 verses)</option>
+              <option value="2">Month 3 Set (30 verses)</option>
+            </select>
           </div>
         </div>
         <div class="lobby-tabs">
@@ -1486,38 +1495,96 @@
       // 1. 32 NEW TESTAMENT (NKJV) 7-WORD VERSE PHRASES & COLOR PALETTE
       // =====================================================================
       const CHAIN_POOL = [
-        { ref: "John 3:16", words: ["FOR", "GOD", "SO", "LOVED", "THE", "WORLD", "THAT"] },
-        { ref: "Philippians 4:13", words: ["I", "CAN", "DO", "ALL", "THINGS", "THROUGH", "CHRIST"] },
-        { ref: "John 14:6", words: ["I", "AM", "THE", "WAY", "THE", "TRUTH", "LIFE"] },
-        { ref: "Matthew 5:14", words: ["YOU", "ARE", "THE", "LIGHT", "OF", "THE", "WORLD"] },
-        { ref: "Matthew 11:28", words: ["COME", "TO", "ME", "ALL", "YOU", "WHO", "LABOR"] },
-        { ref: "Matthew 28:20", words: ["I", "AM", "WITH", "YOU", "ALWAYS", "EVEN", "NOW"] },
-        { ref: "Luke 1:37", words: ["WITH", "GOD", "NOTHING", "WILL", "BE", "EVER", "IMPOSSIBLE"] },
-        { ref: "John 1:1", words: ["IN", "THE", "BEGINNING", "WAS", "THE", "WORD", "GOD"] },
-        { ref: "John 8:32", words: ["AND", "YOU", "SHALL", "KNOW", "THE", "TRUTH", "FREE"] },
-        { ref: "John 10:11", words: ["I", "AM", "THE", "GOOD", "SHEPHERD", "GIVES", "LIFE"] },
-        { ref: "John 11:25", words: ["I", "AM", "THE", "RESURRECTION", "AND", "THE", "LIFE"] },
-        { ref: "John 15:5", words: ["I", "AM", "THE", "VINE", "YOU", "ARE", "BRANCHES"] },
-        { ref: "Romans 8:28", words: ["ALL", "THINGS", "WORK", "TOGETHER", "FOR", "THE", "GOOD"] },
-        { ref: "Romans 8:31", words: ["IF", "GOD", "IS", "FOR", "US", "WHO", "AGAINST"] },
-        { ref: "Romans 10:9", words: ["IF", "YOU", "CONFESS", "WITH", "YOUR", "MOUTH", "LORD"] },
-        { ref: "Romans 12:12", words: ["REJOICING", "IN", "HOPE", "PATIENT", "IN", "TRIBULATION", "PRAYER"] },
-        { ref: "1 Corinthians 13:4", words: ["LOVE", "SUFFERS", "LONG", "AND", "IS", "VERY", "KIND"] },
-        { ref: "1 Corinthians 13:13", words: ["AND", "NOW", "ABIDE", "FAITH", "HOPE", "AND", "LOVE"] },
-        { ref: "1 Corinthians 16:14", words: ["LET", "ALL", "THAT", "YOU", "DO", "WITH", "LOVE"] },
-        { ref: "2 Corinthians 5:7", words: ["FOR", "WE", "WALK", "BY", "FAITH", "NOT", "SIGHT"] },
-        { ref: "Galatians 5:22", words: ["BUT", "THE", "FRUIT", "OF", "THE", "SPIRIT", "LOVE"] },
-        { ref: "Ephesians 2:8", words: ["FOR", "BY", "GRACE", "YOU", "HAVE", "BEEN", "SAVED"] },
-        { ref: "Ephesians 4:32", words: ["AND", "BE", "KIND", "TO", "ONE", "ANOTHER", "TENDERHEARTED"] },
-        { ref: "Philippians 4:4", words: ["REJOICE", "IN", "THE", "LORD", "ALWAYS", "AGAIN", "REJOICE"] },
-        { ref: "Philippians 4:6", words: ["BE", "ANXIOUS", "FOR", "NOTHING", "BUT", "IN", "PRAYER"] },
-        { ref: "Colossians 3:23", words: ["WHATEVER", "YOU", "DO", "DO", "IT", "HEARTILY", "LORD"] },
-        { ref: "1 Thessalonians 5:16", words: ["REJOICE", "ALWAYS", "PRAY", "WITHOUT", "CEASING", "IN", "EVERYTHING"] },
-        { ref: "2 Timothy 1:7", words: ["FOR", "GOD", "HAS", "NOT", "GIVEN", "US", "FEAR"] },
-        { ref: "Hebrews 11:1", words: ["NOW", "FAITH", "IS", "THE", "SUBSTANCE", "OF", "THINGS"] },
-        { ref: "Hebrews 13:8", words: ["JESUS", "CHRIST", "IS", "THE", "SAME", "YESTERDAY", "TODAY"] },
-        { ref: "James 1:5", words: ["IF", "ANY", "OF", "YOU", "LACKS", "WISDOM", "ASK"] },
-        { ref: "1 Peter 5:7", words: ["CASTING", "ALL", "YOUR", "CARE", "UPON", "HIM", "CARES"] }
+        { ref: "Matthew 5:3", words: ["BLESSED", "ARE", "THE", "POOR", "IN", "SPIRIT", "THEIRS"] },
+        { ref: "Matthew 5:4", words: ["BLESSED", "ARE", "THOSE", "WHO", "MOURN", "BE", "COMFORTED"] },
+        { ref: "Matthew 5:5", words: ["BLESSED", "ARE", "THE", "MEEK", "INHERIT", "THE", "EARTH"] },
+        { ref: "Matthew 5:8", words: ["BLESSED", "ARE", "THE", "PURE", "IN", "HEART", "GOD"] },
+        { ref: "Matthew 5:9", words: ["BLESSED", "ARE", "THE", "PEACEMAKERS", "CALLED", "SONS", "GOD"] },
+        { ref: "Matthew 5:16", words: ["LET", "YOUR", "LIGHT", "SO", "SHINE", "BEFORE", "MEN"] },
+        { ref: "Matthew 6:21", words: ["FOR", "WHERE", "YOUR", "TREASURE", "IS", "HEART", "ALSO"] },
+        { ref: "Matthew 6:33", words: ["BUT", "SEEK", "FIRST", "THE", "KINGDOM", "OF", "GOD"] },
+        { ref: "Matthew 6:34", words: ["DO", "NOT", "WORRY", "ABOUT", "TOMORROW", "ITS", "OWN"] },
+        { ref: "Matthew 7:7", words: ["ASK", "AND", "IT", "WILL", "BE", "GIVEN", "YOU"] },
+        { ref: "Matthew 7:12", words: ["WHATEVER", "YOU", "WANT", "MEN", "TO", "DO", "YOU"] },
+        { ref: "Matthew 11:29", words: ["TAKE", "MY", "YOKE", "UPON", "YOU", "AND", "LEARN"] },
+        { ref: "Matthew 16:26", words: ["FOR", "WHAT", "PROFIT", "IS", "IT", "TO", "MAN"] },
+        { ref: "Matthew 19:26", words: ["WITH", "GOD", "ALL", "THINGS", "ARE", "VERY", "POSSIBLE"] },
+        { ref: "Matthew 22:37", words: ["YOU", "SHALL", "LOVE", "THE", "LORD", "YOUR", "GOD"] },
+        { ref: "Matthew 22:39", words: ["YOU", "SHALL", "LOVE", "YOUR", "NEIGHBOR", "AS", "YOURSELF"] },
+        { ref: "Matthew 28:19", words: ["GO", "THEREFORE", "AND", "MAKE", "DISCIPLES", "OF", "NATIONS"] },
+        { ref: "Mark 9:23", words: ["ALL", "THINGS", "ARE", "POSSIBLE", "TO", "HIM", "BELIEVES"] },
+        { ref: "Mark 10:27", words: ["WITH", "MEN", "IT", "IS", "IMPOSSIBLE", "NOT", "GOD"] },
+        { ref: "Mark 11:24", words: ["WHATEVER", "THINGS", "YOU", "ASK", "WHEN", "YOU", "PRAY"] },
+        { ref: "Mark 12:30", words: ["LOVE", "THE", "LORD", "WITH", "ALL", "YOUR", "HEART"] },
+        { ref: "Luke 6:31", words: ["JUST", "AS", "YOU", "WANT", "MEN", "TO", "DO"] },
+        { ref: "Luke 6:38", words: ["GIVE", "AND", "IT", "WILL", "BE", "GIVEN", "YOU"] },
+        { ref: "Luke 9:23", words: ["TAKE", "UP", "HIS", "CROSS", "DAILY", "FOLLOW", "ME"] },
+        { ref: "Luke 10:27", words: ["LOVE", "YOUR", "NEIGHBOR", "AS", "YOU", "LOVE", "YOURSELF"] },
+        { ref: "Luke 11:9", words: ["SEEK", "AND", "YOU", "WILL", "FIND", "THE", "DOOR"] },
+        { ref: "Luke 12:34", words: ["WHERE", "YOUR", "TREASURE", "IS", "HEART", "WILL", "BE"] },
+        { ref: "Luke 18:27", words: ["THINGS", "IMPOSSIBLE", "WITH", "MEN", "POSSIBLE", "WITH", "GOD"] },
+        { ref: "John 1:4", words: ["IN", "HIM", "WAS", "LIFE", "LIGHT", "OF", "MEN"] },
+        { ref: "John 1:5", words: ["THE", "LIGHT", "SHINES", "IN", "THE", "DARK", "NIGHT"] },
+        { ref: "John 1:12", words: ["AS", "MANY", "AS", "RECEIVED", "HIM", "BECAME", "CHILDREN"] },
+        { ref: "John 3:17", words: ["GOD", "DID", "NOT", "SEND", "SON", "TO", "CONDEMN"] },
+        { ref: "John 4:24", words: ["GOD", "IS", "SPIRIT", "WORSHIP", "IN", "SPIRIT", "TRUTH"] },
+        { ref: "John 6:35", words: ["I", "AM", "THE", "BREAD", "OF", "TRUE", "LIFE"] },
+        { ref: "John 8:12", words: ["I", "AM", "THE", "LIGHT", "OF", "THE", "WORLD"] },
+        { ref: "John 10:10", words: ["I", "HAVE", "COME", "THAT", "THEY", "HAVE", "LIFE"] },
+        { ref: "John 10:27", words: ["MY", "SHEEP", "HEAR", "MY", "VOICE", "FOLLOW", "ME"] },
+        { ref: "John 13:34", words: ["A", "NEW", "COMMANDMENT", "I", "GIVE", "TO", "YOU"] },
+        { ref: "John 13:35", words: ["BY", "THIS", "ALL", "WILL", "KNOW", "MY", "DISCIPLES"] },
+        { ref: "John 14:1", words: ["LET", "NOT", "YOUR", "HEART", "BE", "TROUBLED", "NOW"] },
+        { ref: "John 14:27", words: ["PEACE", "I", "LEAVE", "WITH", "YOU", "MY", "PEACE"] },
+        { ref: "John 15:4", words: ["ABIDE", "IN", "ME", "AND", "I", "IN", "YOU"] },
+        { ref: "John 15:12", words: ["LOVE", "ONE", "ANOTHER", "AS", "I", "LOVED", "YOU"] },
+        { ref: "John 15:13", words: ["GREATER", "LOVE", "HAS", "NO", "ONE", "THAN", "THIS"] },
+        { ref: "John 16:33", words: ["BE", "OF", "GOOD", "CHEER", "I", "OVERCOME", "WORLD"] },
+        { ref: "Acts 1:8", words: ["YOU", "SHALL", "RECEIVE", "POWER", "FROM", "THE", "SPIRIT"] },
+        { ref: "Acts 4:12", words: ["NOR", "IS", "THERE", "SALVATION", "IN", "ANY", "OTHER"] },
+        { ref: "Acts 16:31", words: ["BELIEVE", "ON", "THE", "LORD", "JESUS", "BE", "SAVED"] },
+        { ref: "Romans 1:16", words: ["NOT", "ASHAMED", "OF", "THE", "GOSPEL", "OF", "CHRIST"] },
+        { ref: "Romans 3:23", words: ["FOR", "ALL", "HAVE", "SINNED", "AND", "FALL", "SHORT"] },
+        { ref: "Romans 5:1", words: ["HAVING", "BEEN", "JUSTIFIED", "BY", "FAITH", "HAVE", "PEACE"] },
+        { ref: "Romans 5:8", words: ["GOD", "DEMONSTRATES", "HIS", "OWN", "LOVE", "TOWARD", "US"] },
+        { ref: "Romans 6:23", words: ["THE", "GIFT", "OF", "GOD", "IS", "ETERNAL", "LIFE"] },
+        { ref: "Romans 8:1", words: ["THERE", "IS", "NOW", "NO", "CONDEMNATION", "IN", "CHRIST"] },
+        { ref: "Romans 8:38", words: ["NEITHER", "DEATH", "NOR", "LIFE", "SEPARATE", "FROM", "GOD"] },
+        { ref: "Romans 12:2", words: ["BE", "TRANSFORMED", "BY", "THE", "RENEWING", "OF", "MIND"] },
+        { ref: "Romans 12:9", words: ["LET", "LOVE", "BE", "WITHOUT", "HYPOCRISY", "HOLD", "GOOD"] },
+        { ref: "Romans 12:21", words: ["DO", "NOT", "BE", "OVERCOME", "BY", "EVIL", "GOOD"] },
+        { ref: "Romans 15:13", words: ["GOD", "OF", "HOPE", "FILL", "YOU", "WITH", "JOY"] },
+        { ref: "1 Corinthians 10:13", words: ["GOD", "IS", "FAITHFUL", "WHO", "WILL", "PROVIDE", "WAY"] },
+        { ref: "1 Corinthians 10:31", words: ["WHATEVER", "YOU", "DO", "ALL", "GLORY", "OF", "GOD"] },
+        { ref: "1 Corinthians 13:8", words: ["LOVE", "NEVER", "FAILS", "THOUGH", "OTHER", "GIFTS", "CEASE"] },
+        { ref: "1 Corinthians 16:13", words: ["WATCH", "STAND", "FAST", "IN", "FAITH", "BE", "STRONG"] },
+        { ref: "2 Corinthians 4:18", words: ["THINGS", "NOT", "SEEN", "ARE", "ETERNAL", "AND", "TRUE"] },
+        { ref: "2 Corinthians 5:17", words: ["ANYONE", "IN", "CHRIST", "IS", "A", "NEW", "CREATION"] },
+        { ref: "2 Corinthians 9:7", words: ["FOR", "GOD", "LOVES", "A", "CHEERFUL", "GIVING", "HEART"] },
+        { ref: "2 Corinthians 12:9", words: ["MY", "GRACE", "IS", "SUFFICIENT", "FOR", "YOU", "ALWAYS"] },
+        { ref: "Galatians 2:20", words: ["I", "HAVE", "BEEN", "CRUCIFIED", "WITH", "CHRIST", "LIVES"] },
+        { ref: "Galatians 5:1", words: ["STAND", "FAST", "IN", "THE", "LIBERTY", "OF", "CHRIST"] },
+        { ref: "Galatians 6:9", words: ["LET", "US", "NOT", "GROW", "WEARY", "DOING", "GOOD"] },
+        { ref: "Ephesians 2:10", words: ["WE", "ARE", "HIS", "WORKMANSHIP", "CREATED", "IN", "CHRIST"] },
+        { ref: "Ephesians 3:20", words: ["ABLE", "TO", "DO", "EXCEEDINGLY", "ABUNDANTLY", "FOR", "US"] },
+        { ref: "Ephesians 4:2", words: ["WITH", "ALL", "LOWLINESS", "AND", "GENTLENESS", "IN", "LOVE"] },
+        { ref: "Ephesians 5:1", words: ["BE", "IMITATORS", "OF", "GOD", "AS", "DEAR", "CHILDREN"] },
+        { ref: "Ephesians 6:10", words: ["BE", "STRONG", "IN", "THE", "LORD", "HIS", "MIGHT"] },
+        { ref: "Ephesians 6:11", words: ["PUT", "ON", "THE", "WHOLE", "ARMOR", "OF", "GOD"] },
+        { ref: "Philippians 1:6", words: ["HE", "WHO", "BEGAN", "GOOD", "WORK", "COMPLETE", "IT"] },
+        { ref: "Philippians 2:3", words: ["IN", "LOWLINESS", "OF", "MIND", "ESTEEM", "OTHERS", "BETTER"] },
+        { ref: "Philippians 4:7", words: ["PEACE", "OF", "GOD", "WILL", "GUARD", "YOUR", "HEARTS"] },
+        { ref: "Philippians 4:8", words: ["WHATEVER", "THINGS", "ARE", "TRUE", "MEDITATE", "ON", "THESE"] },
+        { ref: "Philippians 4:19", words: ["MY", "GOD", "SHALL", "SUPPLY", "ALL", "YOUR", "NEED"] },
+        { ref: "Colossians 3:2", words: ["SET", "YOUR", "MIND", "ON", "THINGS", "ABOVE", "EARTH"] },
+        { ref: "Colossians 3:14", words: ["PUT", "ON", "LOVE", "THE", "BOND", "OF", "PERFECTION"] },
+        { ref: "1 Thessalonians 5:18", words: ["IN", "EVERYTHING", "GIVE", "THANKS", "WILL", "OF", "GOD"] },
+        { ref: "2 Timothy 1:12", words: ["I", "KNOW", "WHOM", "I", "HAVE", "BELIEVED", "HIM"] },
+        { ref: "Hebrews 4:16", words: ["COME", "BOLDLY", "TO", "THE", "THRONE", "OF", "GRACE"] },
+        { ref: "Hebrews 10:24", words: ["CONSIDER", "ONE", "ANOTHER", "STIR", "LOVE", "GOOD", "WORKS"] },
+        { ref: "Hebrews 12:1", words: ["RUN", "WITH", "ENDURANCE", "THE", "RACE", "BEFORE", "US"] },
+        { ref: "James 1:17", words: ["EVERY", "GOOD", "GIFT", "COMES", "FROM", "ABOVE", "GOD"] },
+        { ref: "1 John 4:19", words: ["WE", "LOVE", "HIM", "BECAUSE", "HE", "FIRST", "LOVED"] }
       ];
 
       // Original, general-purpose word chains written for VerseWeave Classic.
@@ -1561,38 +1628,96 @@
 
 
       const CHAIN_POOL_AR = [
-        { ref: "يوحنا ٣:١٦", words: ["لانه", "هكذا", "احب", "الله", "العالم", "حتى", "بذل"] },
-        { ref: "فيلبي ٤:١٣", words: ["استطيع", "كل", "شيء", "في", "المسيح", "الذي", "يقويني"] },
-        { ref: "يوحنا ١٤:٦", words: ["انا", "هو", "الطريق", "والحق", "والحياة", "ليس", "احد"] },
-        { ref: "متى ٥:١٤", words: ["انتم", "نور", "العالم", "لا", "يمكن", "ان", "تخفى"] },
-        { ref: "متى ١١:٢٨", words: ["تعالوا", "الي", "يا", "جميع", "المتعبين", "والثقيلي", "الاحمال"] },
-        { ref: "متى ٢٨:٢٠", words: ["ها", "انا", "معكم", "كل", "الايام", "الى", "انقضاء"] },
-        { ref: "لوقا ١:٣٧", words: ["لانه", "ليس", "شيء", "غير", "ممكن", "لدى", "الله"] },
-        { ref: "يوحنا ١:١", words: ["في", "البدء", "كان", "الكلمة", "والكلمة", "كان", "عند"] },
-        { ref: "يوحنا ٨:٣٢", words: ["وتعرفون", "الحق", "والحق", "يحرركم", "لذلك", "ان", "حرركم"] },
-        { ref: "يوحنا ١٠:١١", words: ["انا", "هو", "الراعي", "الصالح", "والراعي", "الصالح", "يبذل"] },
-        { ref: "يوحنا ١١:٢٥", words: ["انا", "هو", "القيامة", "والحياة", "من", "امن", "بي"] },
-        { ref: "يوحنا ١٥:٥", words: ["انا", "الكرمة", "وانتم", "الاغصان", "الذي", "يثبت", "في"] },
-        { ref: "رومية ٨:٢٨", words: ["كل", "الاشياء", "تعمل", "معا", "للخير", "للذين", "يحبون"] },
-        { ref: "رومية ٨:٣١", words: ["ان", "كان", "الله", "معنا", "فمن", "علينا", "ايضا"] },
-        { ref: "رومية ١٠:٩", words: ["ان", "اعترفت", "بفمك", "بالرب", "يسوع", "وامنت", "بقلبك"] },
-        { ref: "رومية ١٢:١٢", words: ["فرحين", "في", "الرجاء", "صابرين", "في", "الضيق", "مواظبين"] },
-        { ref: "١ كورنثوس ١٣:٤", words: ["المحبة", "تتانى", "وترفق", "المحبة", "لا", "تحسد", "المحبة"] },
-        { ref: "١ كورنثوس ١٣:١٣", words: ["اما", "الان", "فيثبت", "الايمان", "والرجاء", "والمحبة", "هذه"] },
-        { ref: "١ كورنثوس ١٦:١٤", words: ["لتصر", "كل", "اموركم", "في", "محبة", "واطلب", "اليكم"] },
-        { ref: "٢ كورنثوس ٥:٧", words: ["لاننا", "بالايمان", "نسلك", "لا", "بالعيان", "فنثق", "ونسر"] },
-        { ref: "غلاطية ٥:٢٢", words: ["واما", "ثمر", "الروح", "فهو", "محبة", "فرح", "سلام"] },
-        { ref: "افسس ٢:٨", words: ["لانكم", "بالنعمة", "مخلصون", "بالايمان", "وذلك", "ليس", "منكم"] },
-        { ref: "افسس ٤:٣٢", words: ["وكونوا", "لطفاء", "بعضكم", "نحو", "بعض", "شفوقين", "متسامحين"] },
-        { ref: "فيلبي ٤:٤", words: ["افرحوا", "في", "الرب", "كل", "حين", "واقول", "ايضا"] },
-        { ref: "فيلبي ٤:٦", words: ["لا", "تهتموا", "بشيء", "بل", "في", "كل", "شيء"] },
-        { ref: "كولوسي ٣:٢٣", words: ["وكل", "ما", "فعلتم", "فاعملوا", "من", "القلب", "كما"] },
-        { ref: "١ تسالونيكي ٥:١٦", words: ["افرحوا", "كل", "حين", "صلوا", "بلا", "انقطاع", "اشكروا"] },
-        { ref: "٢ تيموثاوس ١:٧", words: ["لان", "الله", "لم", "يعطنا", "روح", "الفشل", "بل"] },
-        { ref: "عبرانيين ١١:١", words: ["واما", "الايمان", "فهو", "الثقة", "بما", "يرجى", "والايقان"] },
-        { ref: "عبرانيين ١٣:٨", words: ["يسوع", "المسيح", "هو", "هو", "امسا", "واليوم", "والى"] },
-        { ref: "يعقوب ١:٥", words: ["وانما", "ان", "كان", "احدكم", "تعوزه", "حكمة", "فليطلب"] },
-        { ref: "١ بطرس ٥:٧", words: ["ملقين", "كل", "همكم", "عليه", "لانه", "هو", "يعتني"] }
+        { ref: "متى ٥:٣", words: ["طوبى", "للمساكين", "بالروح", "لان", "لهم", "ملكوت", "السماوات"] },
+        { ref: "متى ٥:٤", words: ["طوبى", "للحزانى", "لانهم", "يتعزون", "من", "الرب", "دائما"] },
+        { ref: "متى ٥:٥", words: ["طوبى", "للودعاء", "لانهم", "يرثون", "الارض", "بسلام", "وفرح"] },
+        { ref: "متى ٥:٨", words: ["طوبى", "لانقياء", "القلب", "لانهم", "يعاينون", "الله", "دوما"] },
+        { ref: "متى ٥:٩", words: ["طوبى", "لصانعي", "السلام", "لانهم", "ابناء", "الله", "يدعون"] },
+        { ref: "متى ٥:١٦", words: ["فليضئ", "نوركم", "هكذا", "قدام", "الناس", "بكل", "خير"] },
+        { ref: "متى ٦:٢١", words: ["لانه", "حيث", "يكون", "كنزك", "هناك", "يكون", "قلبك"] },
+        { ref: "متى ٦:٣٣", words: ["لكن", "اطلبوا", "اولا", "ملكوت", "الله", "وبره", "الكامل"] },
+        { ref: "متى ٦:٣٤", words: ["فلا", "تهتموا", "للغد", "لان", "الغد", "يهتم", "بنفسه"] },
+        { ref: "متى ٧:٧", words: ["اسالوا", "تعطوا", "اطلبوا", "تجدوا", "اقرعوا", "يفتح", "لكم"] },
+        { ref: "متى ٧:١٢", words: ["فكل", "ما", "تريدون", "ان", "يفعل", "الناس", "بكم"] },
+        { ref: "متى ١١:٢٩", words: ["احملوا", "نيري", "عليكم", "وتعلموا", "مني", "لاني", "وديع"] },
+        { ref: "متى ١٩:٢٦", words: ["ولكن", "عند", "الله", "كل", "شيء", "ممكن", "دائما"] },
+        { ref: "متى ٢٢:٣٧", words: ["تحب", "الرب", "الهك", "من", "كل", "قلبك", "ونفسك"] },
+        { ref: "متى ٢٢:٣٩", words: ["تحب", "قريبك", "كنفسك", "هذه", "هي", "الوصية", "العظمى"] },
+        { ref: "متى ٢٨:١٩", words: ["فاذهبوا", "وتلمذوا", "جميع", "الامم", "وعمدوهم", "باسم", "الاب"] },
+        { ref: "مرقس ٩:٢٣", words: ["كل", "شيء", "مستطاع", "للمؤمن", "بالرب", "في", "كل"] },
+        { ref: "مرقس ١٠:٢٧", words: ["عند", "الناس", "غير", "مستطاع", "ولكن", "ليس", "عند"] },
+        { ref: "مرقس ١١:٢٤", words: ["كل", "ما", "تطلبونه", "حينما", "تصلون", "فامنوا", "تنالوه"] },
+        { ref: "لوقا ٦:٣١", words: ["وكما", "تريدون", "ان", "يفعل", "الناس", "بكم", "افعلوا"] },
+        { ref: "لوقا ٦:٣٨", words: ["اعطوا", "تعطوا", "كيلا", "جيدا", "ملبدا", "مهزوزا", "فائضا"] },
+        { ref: "لوقا ٩:٢٣", words: ["ينكر", "نفسه", "ويحمل", "صليبه", "كل", "يوم", "ويتبعني"] },
+        { ref: "لوقا ١١:٩", words: ["وانا", "اقول", "لكم", "اسالوا", "تعطوا", "اطلبوا", "تجدوا"] },
+        { ref: "لوقا ١٢:٣٤", words: ["لانه", "حيث", "يكون", "كنزكم", "هناك", "يكون", "قلبكم"] },
+        { ref: "لوقا ١٨:٢٧", words: ["غير", "المستطاع", "عند", "الناس", "مستطاع", "عند", "الله"] },
+        { ref: "يوحنا ١:٤", words: ["فيه", "كانت", "الحياة", "والحياة", "كانت", "نور", "الناس"] },
+        { ref: "يوحنا ١:٥", words: ["والنور", "يضيء", "في", "الظلمة", "والظلمة", "لم", "تدركه"] },
+        { ref: "يوحنا ١:١٢", words: ["واما", "كل", "الذين", "قبلوه", "فاعطاهم", "سلطانا", "ليصيروا"] },
+        { ref: "يوحنا ٣:١٧", words: ["لانه", "لم", "يرسل", "الله", "ابنه", "ليدين", "العالم"] },
+        { ref: "يوحنا ٤:٢٤", words: ["الله", "روح", "والذين", "يسجدون", "له", "فبالروح", "والحق"] },
+        { ref: "يوحنا ٦:٣٥", words: ["انا", "هو", "خبز", "الحياة", "من", "يقبل", "الي"] },
+        { ref: "يوحنا ٨:١٢", words: ["انا", "هو", "نور", "العالم", "من", "يتبعني", "لا"] },
+        { ref: "يوحنا ١٠:١٠", words: ["واما", "انا", "فقد", "اتيت", "لتكون", "لهم", "حياة"] },
+        { ref: "يوحنا ١٠:٢٧", words: ["خرافي", "تسمع", "صوتي", "وانا", "اعرفها", "فتتبعني", "دائما"] },
+        { ref: "يوحنا ١٣:٣٤", words: ["وصية", "جديدة", "انا", "اعطيكم", "ان", "تحبوا", "بعضكم"] },
+        { ref: "يوحنا ١٣:٣٥", words: ["بهذا", "يعرف", "الجميع", "انكم", "تلاميذي", "ان", "كان"] },
+        { ref: "يوحنا ١٤:١", words: ["لا", "تضطرب", "قلوبكم", "انتم", "تؤمنون", "بالله", "فامنوا"] },
+        { ref: "يوحنا ١٤:٢٧", words: ["سلاما", "اترك", "لكم", "سلامي", "اعطيكم", "لا", "تضطرب"] },
+        { ref: "يوحنا ١٥:٤", words: ["اثبتوا", "في", "وانا", "فيكم", "كالغصن", "في", "الكرمة"] },
+        { ref: "يوحنا ١٥:١٢", words: ["هذه", "هي", "وصيتي", "ان", "تحبوا", "بعضكم", "بعضا"] },
+        { ref: "يوحنا ١٥:١٣", words: ["ليس", "لاحد", "حب", "اعظم", "من", "هذا", "ابدا"] },
+        { ref: "يوحنا ١٦:٣٣", words: ["ثقوا", "انا", "قد", "غلبت", "العالم", "فليكن", "سلام"] },
+        { ref: "اعمال ١:٨", words: ["لكنكم", "ستنالون", "قوة", "متى", "حل", "الروح", "القدس"] },
+        { ref: "اعمال ٤:١٢", words: ["وليس", "باحد", "غيره", "الخلاص", "تحت", "السماء", "للناس"] },
+        { ref: "اعمال ١٦:٣١", words: ["امن", "بالرب", "يسوع", "المسيح", "فتخلص", "انت", "وبيت"] },
+        { ref: "رومية ١:١٦", words: ["لاني", "لست", "استحي", "بانجيل", "المسيح", "قوة", "الله"] },
+        { ref: "رومية ٣:٢٣", words: ["اذ", "الجميع", "اخطاوا", "واعوزهم", "مجد", "الله", "الكريم"] },
+        { ref: "رومية ٥:١", words: ["فاذ", "قد", "تبررنا", "بالايمان", "لنا", "سلام", "مع"] },
+        { ref: "رومية ٥:٨", words: ["ولكن", "الله", "بين", "محبته", "لنا", "ونحن", "بعد"] },
+        { ref: "رومية ٦:٢٣", words: ["واما", "هبة", "الله", "فهي", "حياة", "ابدية", "بالمسيح"] },
+        { ref: "رومية ٨:١", words: ["اذا", "لا", "شيء", "من", "الدينونة", "الان", "على"] },
+        { ref: "رومية ٨:٣٨", words: ["لا", "موت", "ولا", "حياة", "يفصلنا", "عن", "محبة"] },
+        { ref: "رومية ١٢:٢", words: ["وتغيروا", "عن", "شكلكم", "بتجديد", "اذهانكم", "لإرادة", "الله"] },
+        { ref: "رومية ١٢:٩", words: ["المحبة", "فلتكن", "بلا", "رياء", "كونوا", "كارهين", "الشر"] },
+        { ref: "رومية ١٢:٢١", words: ["لا", "يغلبنك", "الشر", "بل", "اغلب", "الشر", "بالخير"] },
+        { ref: "رومية ١٥:١٣", words: ["ويملاكم", "اله", "الرجاء", "كل", "سرور", "وسلام", "دائم"] },
+        { ref: "١ كورنثوس ١٠:١٣", words: ["الله", "امين", "الذي", "لا", "يدعكم", "تجربون", "فوق"] },
+        { ref: "١ كورنثوس ١٠:٣١", words: ["فاذا", "كنتم", "تاكلون", "او", "تشربون", "فلمجد", "الله"] },
+        { ref: "١ كورنثوس ١٣:٨", words: ["المحبة", "لا", "تسقط", "ابدا", "والايمان", "والرجاء", "ثابتان"] },
+        { ref: "١ كورنثوس ١٦:١٣", words: ["اسهروا", "اثبتوا", "في", "الايمان", "كونوا", "رجال", "وتقووا"] },
+        { ref: "٢ كورنثوس ٤:١٨", words: ["لان", "التي", "لا", "ترى", "فهي", "ابدية", "باقية"] },
+        { ref: "٢ كورنثوس ٥:١٧", words: ["اذا", "ان", "كان", "احد", "في", "المسيح", "خليقة"] },
+        { ref: "٢ كورنثوس ٩:٧", words: ["لان", "المعطي", "المسرور", "يحبه", "الله", "بكل", "فرح"] },
+        { ref: "٢ كورنثوس ١٢:٩", words: ["تكفيك", "نعمتي", "لان", "قوتي", "في", "الضعف", "تكمل"] },
+        { ref: "غلاطية ٢:٢٠", words: ["مع", "المسيح", "صلبت", "فاحيا", "لا", "انا", "بل"] },
+        { ref: "غلاطية ٥:١", words: ["فاثبتوا", "اذا", "في", "الحرية", "التي", "حررنا", "المسيح"] },
+        { ref: "غلاطية ٦:٩", words: ["فلا", "نفشل", "في", "عمل", "الخير", "سنحصد", "بوقته"] },
+        { ref: "افسس ٢:١٠", words: ["لاننا", "نحن", "عمله", "مخلوقين", "في", "المسيح", "لاعمال"] },
+        { ref: "افسس ٣:٢٠", words: ["والقادر", "ان", "يفعل", "فوق", "كل", "شيء", "جدا"] },
+        { ref: "افسس ٤:٢", words: ["بكل", "تواضع", "ووداعة", "وبطول", "اناة", "في", "المحبة"] },
+        { ref: "افسس ٥:١", words: ["فكونوا", "متمثلين", "بالله", "كاولاد", "احباء", "في", "النور"] },
+        { ref: "افسس ٦:١٠", words: ["اخيرا", "يا", "اخوتي", "تقووا", "في", "الرب", "وفي"] },
+        { ref: "افسس ٦:١١", words: ["البسوا", "سلاح", "الله", "الكامل", "لكي", "تقدروا", "تثبتوا"] },
+        { ref: "فيلبي ١:٦", words: ["واثقا", "ان", "الذي", "ابتدا", "فيكم", "عملا", "صالحا"] },
+        { ref: "فيلبي ٢:٣", words: ["بتواضع", "حاسبين", "بعضكم", "البعض", "افضل", "من", "انفسهم"] },
+        { ref: "فيلبي ٤:٧", words: ["وسلام", "الله", "الذي", "يفوق", "كل", "عقل", "يحفظ"] },
+        { ref: "فيلبي ٤:٨", words: ["كل", "ما", "هو", "حق", "ففي", "هذه", "افتكروا"] },
+        { ref: "فيلبي ٤:١٩", words: ["فيملا", "الهي", "كل", "احتياجكم", "بحسب", "غناه", "بالمجد"] },
+        { ref: "كولوسي ٣:٢", words: ["اهتموا", "بما", "فوق", "لا", "بما", "على", "الارض"] },
+        { ref: "كولوسي ٣:١٤", words: ["وعلى", "جميع", "هذه", "البسوا", "المحبة", "رباط", "الكمال"] },
+        { ref: "١ تسالونيكي ٥:١٨", words: ["اشكروا", "في", "كل", "شيء", "هذه", "مشيئة", "الله"] },
+        { ref: "٢ تيموثاوس ١:١٢", words: ["اني", "عالم", "بمن", "امنت", "وموقن", "انه", "قادر"] },
+        { ref: "عبرانيين ٤:١٦", words: ["فلنتقدم", "بثقة", "الى", "عرش", "النعمة", "لننال", "رحمة"] },
+        { ref: "عبرانيين ١٠:٢٤", words: ["ولنلاحظ", "بعضنا", "بعضا", "للتحريض", "على", "المحبة", "والاعمال"] },
+        { ref: "عبرانيين ١٢:١", words: ["لنحاضر", "بالصبر", "في", "الجهاد", "الموضوع", "امامنا", "دوما"] },
+        { ref: "يعقوب ١:١٧", words: ["كل", "عطية", "صالحة", "هي", "من", "فوق", "نازلة"] },
+        { ref: "١ يوحنا ٤:١٩", words: ["نحن", "نحبه", "لانه", "هو", "احبنا", "اولا", "دائما"] },
+        { ref: "١ يوحنا ٤:٨", words: ["من", "لا", "يحب", "لم", "يعرف", "الله", "محبة"] },
+        { ref: "١ بطرس ٤:٨", words: ["لتكن", "محبتكم", "شديدة", "لان", "المحبة", "تستر", "كثرة"] },
+        { ref: "رؤيا ٢١:٤", words: ["وسيمسح", "الله", "كل", "دمعة", "من", "عيونهم", "دوما"] }
       ];
 
       const I18N = {
@@ -1766,7 +1891,11 @@
 
       function getPool() {
         if (state.category === "classic") return CLASSIC_POOL;
-        return state.lang === "ar" ? CHAIN_POOL_AR : CHAIN_POOL;
+        const full = state.lang === "ar" ? CHAIN_POOL_AR : CHAIN_POOL;
+        if (state.bibleSet === "0") return full.slice(0, 30);
+        if (state.bibleSet === "1") return full.slice(30, 60);
+        if (state.bibleSet === "2") return full.slice(60, 90);
+        return full;
       }
 
       function normalizeArabicWord(w) {
@@ -1844,7 +1973,7 @@
         });
       }
 
-      function storageKeySeen() { return "verseweave_seen_v1_" + state.category; }
+      function storageKeySeen() { return "verseweave_seen_v2_" + state.category + (state.category === "bible" ? "_" + state.bibleSet : ""); }
       function storageKeyRound() { return "verseweave_round_v1_" + state.category; }
       function storageKeySoloBest() { return "verseweave_solo_best_v1_" + state.category; }
 
@@ -1950,6 +2079,7 @@
         started: false,
         lang: "en",
         category: "classic",
+        bibleSet: "all",
         roundNumber: 0,
         mode: "race", // "race" | "coop"
         players: [
@@ -3334,8 +3464,16 @@
           if (button) { button.classList.toggle("active", state.category === name); button.setAttribute("aria-pressed", state.category === name ? "true" : "false"); }
         });
         const label = state.category === "classic" ? "Classic Word Puzzles" : "Bible Challenge";
+        const setWrap = document.getElementById("bible-set-wrap");
+        if (setWrap) setWrap.hidden = state.category !== "bible";
         const sub = document.getElementById("lobby-sub");
         if (sub) sub.textContent = label + " · Choose solo, local pass-and-play, or online multiplayer.";
+      }
+      const bibleSetSel = document.getElementById("bible-set-select");
+      if (bibleSetSel) {
+        bibleSetSel.addEventListener("change", function () {
+          state.bibleSet = bibleSetSel.value || "all";
+        });
       }
       document.getElementById("category-classic").addEventListener("click", function () { setCategory("classic"); });
       document.getElementById("category-bible").addEventListener("click", function () { setCategory("bible"); });
