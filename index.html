@@ -6,13 +6,15 @@
   <meta name="theme-color" content="#10143b">
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="description" content="Connect the words. Reveal the meaning. Play VerseWeave word puzzles solo or with friends.">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <title>VerseWeave — Word Puzzles</title>
   <style>
     :root {
       --bg-top: #0b1120;
       --bg-mid: #131c31;
       --bg-bot: #0b1120;
+      --bg-base: #070b18;
+      --kb-offset: 0px;
       --card-bg: rgba(15, 23, 42, 0.76);
       --card-border: rgba(148, 163, 184, 0.22);
       --gold: #fbbf24;
@@ -32,21 +34,26 @@
       padding: 0;
     }
 
-    html, body {
+    html {
       min-height: 100%;
       width: 100%;
-      overflow-x: hidden;
+      background-color: var(--bg-base);
+      overscroll-behavior: none;
     }
 
     body {
+      min-height: 100dvh;
+      width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-base);
+      overscroll-behavior-y: none;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       color: var(--text);
       display: flex;
       flex-direction: column;
-      min-height: 100dvh;
       position: relative;
       isolation: isolate;
-      background:
+      background-image:
         radial-gradient(ellipse at 12% 4%, rgba(37,99,235,.24), transparent 38%),
         radial-gradient(ellipse at 92% 22%, rgba(219,39,119,.17), transparent 34%),
         linear-gradient(145deg, #070b18 0%, #111b35 48%, #090f20 100%);
@@ -73,7 +80,7 @@
       width: 100%;
       max-width: 960px;
       margin: 0 auto;
-      padding: 10px 10px 18px;
+      padding: 10px 10px calc(18px + max(env(safe-area-inset-bottom), var(--kb-offset)));
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -558,7 +565,6 @@
     html[dir="rtl"] .letter-slot.anchor-letter {
       letter-spacing: 0;
     }
-    /* Arabic words must remain whole text runs so joining/shaping is preserved. */
     html[dir="rtl"] .word-row {
       direction: rtl;
       flex-direction: row;
@@ -657,7 +663,7 @@
     /* Sticky Bottom Dock */
     .dock {
       position: sticky;
-      bottom: 8px;
+      bottom: max(8px, env(safe-area-inset-bottom));
       z-index: 20;
       background: linear-gradient(145deg, rgba(30,41,59,.96), rgba(10,16,31,.96));
       border: 1px solid rgba(148,163,184,.32);
@@ -840,15 +846,18 @@
       position: fixed;
       inset: 0;
       z-index: 10000;
-      background:
+      background-color: var(--bg-base);
+      background-image:
         radial-gradient(ellipse at 20% 10%, rgba(37,99,235,.25), transparent 45%),
         radial-gradient(ellipse at 90% 85%, rgba(219,39,119,.2), transparent 42%),
         linear-gradient(145deg,#070b18,#111b35 55%,#090f20);
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
       padding: 16px;
+      padding-bottom: calc(16px + max(env(safe-area-inset-bottom), var(--kb-offset)));
       overflow-y: auto;
+      overscroll-behavior: contain;
     }
 
     .online-card {
@@ -1149,7 +1158,7 @@
     @keyframes pulseUrgent { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.06); opacity: 0.78; } }
     @keyframes modalIn { from { opacity: 0; transform: translateY(18px) scale(.94); } to { opacity: 1; transform: translateY(0) scale(1); } }
     @keyframes trophyDance { 0%,100% { transform: rotate(-5deg) translateY(0); } 50% { transform: rotate(5deg) translateY(-7px); } }
-  
+
     .solo-lives{margin:10px auto 14px;padding:10px 16px;max-width:420px;border:1px solid rgba(251,113,133,.35);border-radius:16px;background:linear-gradient(135deg,rgba(127,29,29,.22),rgba(30,41,59,.78));display:flex;align-items:center;justify-content:center;gap:12px;color:#f8fafc;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.18)}
     .solo-lives[hidden]{display:none}
     .solo-lives .life-icons{display:flex;gap:7px;font-size:1.35rem;letter-spacing:2px}
@@ -1157,7 +1166,7 @@
     .solo-lives .life-heart.used{opacity:.22;filter:grayscale(1);transform:scale(.82)}
     .solo-lives .life-count{font-size:.82rem;color:#cbd5e1}
     .solo-gameover .modal-card{border:1px solid rgba(251,113,133,.65);box-shadow:0 0 40px rgba(244,63,94,.22)}
-  
+
     .category-picker{margin:0 0 14px;text-align:left}
     .category-options{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:8px}
     .category-btn{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px;border:1px solid rgba(148,163,184,.28);border-radius:14px;background:rgba(15,23,42,.72);color:#e2e8f0;text-align:left;cursor:pointer;transition:transform .18s,border-color .18s,background .18s}
@@ -1165,7 +1174,6 @@
     .category-btn.active{border-color:#38bdf8;background:rgba(14,165,233,.16);box-shadow:0 0 0 1px rgba(56,189,248,.22),0 8px 24px rgba(14,165,233,.12)}
     .category-btn:active{transform:scale(.98)}
     @media(max-width:390px){.category-options{grid-template-columns:1fr}}
-
 
     .sprint-stats {
       display: flex;
@@ -1222,6 +1230,21 @@
       text-overflow: ellipsis;
     }
   </style>
+  <script>
+    (function () {
+      var vv = window.visualViewport;
+      if (!vv) return;
+      function syncKbOffset() {
+        var raw = window.innerHeight - vv.height - vv.offsetTop;
+        var offset = Math.max(0, Math.round(raw));
+        document.documentElement.style.setProperty("--kb-offset", offset + "px");
+      }
+      vv.addEventListener("resize", syncKbOffset);
+      vv.addEventListener("scroll", syncKbOffset);
+      window.addEventListener("orientationchange", syncKbOffset);
+      syncKbOffset();
+    })();
+  </script>
 </head>
 <body>
   <!-- LOBBY OVERLAY -->
@@ -1618,7 +1641,6 @@
         { color: "#f472b6", bg: "rgba(244,114,182,0.14)", border: "rgba(244,114,182,0.34)", glow: "rgba(244,114,182,0.28)" }
       ];
 
-
       const CHAIN_POOL_AR = [
         { ref: "متى ٥:٣", words: ["طوبى", "للمساكين", "بالروح", "لان", "لهم", "ملكوت", "السماوات"] },
         { ref: "متى ٥:٤", words: ["طوبى", "للحزانى", "لانهم", "يتعزون", "من", "الرب", "دائما"] },
@@ -1897,7 +1919,7 @@
       function normalizeArabicWord(w) {
         return (w || "")
           .trim()
-          .replace(/[ً-ٰٟ]/g, "") // strip tashkeel
+          .replace(/[ً-ٰٟ]/g, "")
           .replace(/[إأآا]/g, "ا")
           .replace(/ى/g, "ي")
           .replace(/ة/g, "ه")
@@ -1958,7 +1980,6 @@
         setText("btn-win-next", t.newGameArrow);
         setText("btn-win-close", t.viewBoard);
 
-        // Sync toggle active buttons
         ["lang-en", "local-lang-en"].forEach(function (id) {
           const b = document.getElementById(id);
           if (b) b.classList.toggle("active", state.lang === "en");
@@ -2077,7 +2098,7 @@
         category: "classic",
         bibleSet: "all",
         roundNumber: 0,
-        mode: "race", // "race" | "coop"
+        mode: "race",
         players: [
           { index: 0, name: "Player 1" },
           { index: 1, name: "Player 2" }
@@ -2156,8 +2177,8 @@
         playerIndex: 0,
         expectedPlayers: 2,
         roomCode: "",
-        conns: {}, // host: peerId -> { conn, playerIndex }
-        hostConn: null, // guest: conn to host
+        conns: {},
+        hostConn: null,
         lastRoundOver: false,
         lastBoardSig: "",
         animatedRoundKey: ""
@@ -2298,8 +2319,8 @@
         state.timeLeft = TURN_DURATION;
         updateTimerUI();
         if (state.roundOver || !state.started) return;
-        if (isSoloMode()) return; // Solo mode has no turn timer; only hint lock applies
-        if (online.connected && !online.host) return; // only host drives timer
+        if (isSoloMode()) return;
+        if (online.connected && !online.host) return;
 
         state.timerId = setInterval(function () {
           if (state.roundOver) { stopTimer(); return; }
@@ -2408,7 +2429,6 @@
         els.roundLabel.innerHTML = (state.category === "classic" ? "Classic" : "Bible Challenge") + " • " + T().round + " " + state.roundNumber + liveBadge;
         els.poolStatus.textContent = "Seen: " + loadSeen().length + " / " + getPool().length + (state.category === "classic" ? " puzzles" : " verses");
 
-        // Mode toggle
         if (state.mode === "race") {
           els.modeRace.className = "mode-btn active-race";
           els.modeCoop.className = "mode-btn";
@@ -2419,7 +2439,6 @@
           els.modeSub.textContent = T().coopSub(state.players.length);
         }
 
-        // Dynamic Scoreboard (pin active player first in Pass & Play, or your own card in online race)
         const myScoreIdx = state.mode === "race" && state.players.length > 1
           ? (isLocalPassAndPlay() ? state.activePlayer : (online.connected && !online.isLocal ? online.playerIndex : -1))
           : -1;
@@ -2455,7 +2474,6 @@
           els.scoreboard.appendChild(card);
         });
 
-        // Solo mode: points-based session scoreboard (no lives/turn timer, only hint lock)
         const isSolo = isSoloMode();
         if (els.soloLives) {
           els.soloLives.hidden = !isSolo;
@@ -2489,9 +2507,7 @@
           }
         }
 
-        // Dynamic Board
         const numCols = state.currentChains.length;
-        // Pin the active player's column in Pass & Play, or the remote player's column in online race.
         const myCol = state.mode === "race" && numCols > 1
           ? (isLocalPassAndPlay() ? state.activePlayer : (online.connected && !online.isLocal ? online.playerIndex : -1))
           : -1;
@@ -2503,7 +2519,6 @@
         }
 
         els.board.className = state.mode === "race" ? "board scroll-row" : "board two-cols";
-        // Keep board/column reading order synchronized with the selected language.
         els.board.style.direction = state.lang === "ar" ? "rtl" : "ltr";
         els.board.innerHTML = "";
 
@@ -2595,8 +2610,6 @@
             }
 
             if (state.lang === "ar" && isAnchor) {
-              // Arabic anchors are complete words: keep each word in one text
-              // node so the browser can apply proper contextual letter joining.
               const wordEl = document.createElement("span");
               wordEl.className = "letter-slot anchor-letter arabic-word";
               wordEl.dir = "rtl";
@@ -2604,10 +2617,6 @@
               wordEl.textContent = word;
               rowBtn.appendChild(wordEl);
             } else if (state.lang === "ar") {
-              // Keep revealed Arabic letters together for correct glyph shaping.
-              // Only create the joined Arabic text run when at least one
-              // letter has been revealed; an empty run otherwise looks like
-              // an extra guess slot before the real blanks.
               if (revCount > 0) {
                 const revealedEl = document.createElement("span");
                 revealedEl.className = "letter-slot arabic-revealed";
@@ -2651,7 +2660,6 @@
           els.scoreboard.scrollLeft = 0;
         }
 
-        // Dock styling
         const activeTheme = state.mode === "coop" ? { color: "#34d399" } : pColor(state.activePlayer);
         document.documentElement.style.setProperty("--active-color", activeTheme.color);
 
@@ -3400,14 +3408,12 @@
         const inc = msg.state;
         const prevLang = state.lang;
         Object.keys(inc).forEach(function (k) { state[k] = inc[k]; });
-        // Clock-skew fix: convert host cooldown remaining ms to guest local Date.now()
         if (Array.isArray(msg.cooldownRemMs)) {
           const nowLocal = Date.now();
           state.cooldownUntil = msg.cooldownRemMs.map(function (ms) {
             return ms > 0 ? nowLocal + ms : 0;
           });
         }
-        // Ensure arrays are always sized to players.length so 3+ player races never hit undefined
         const pLen = state.players.length || 1;
         ["sprintPoints", "streaks", "strikes", "cooldownUntil", "hintsUsed", "finishedAt"].forEach(function (key) {
           if (!Array.isArray(state[key])) state[key] = [];
@@ -3476,7 +3482,6 @@
         setStatus("");
       }
 
-      // Category selection. The host's selected collection is sent to every guest.
       function setCategory(category) {
         state.category = category === "bible" ? "bible" : "classic";
         ["classic", "bible"].forEach(function (name) {
@@ -3493,7 +3498,6 @@
       document.getElementById("category-bible").addEventListener("click", function () { setCategory("bible"); });
       setCategory("classic");
 
-      // Tabs
       els.tabHost.addEventListener("click", function () {
         els.tabHost.classList.add("active");
         els.tabJoin.classList.remove("active");
@@ -3527,7 +3531,6 @@
       els.localPlayerCount.addEventListener("change", renderLocalInputs);
       els.btnLeaveLobby.addEventListener("click", resetToLobby);
 
-      // Quick Solo entry from lobby
       const btnQuickSolo = document.getElementById("btn-quick-solo");
       if (btnQuickSolo) {
         btnQuickSolo.addEventListener("click", function () {
@@ -3551,7 +3554,6 @@
         });
       }
 
-      // Start Local Game
       els.btnStartLocal.addEventListener("click", function () {
         const inputs = els.localNamesGrid.querySelectorAll("input");
         state.players = [];
@@ -3578,14 +3580,12 @@
         startNewGame();
       });
 
-
       // =====================================================================
       // 9B. AUDIBLE CHIME & BROWSER NOTIFICATION HELPERS (HOST LOBBY)
       // =====================================================================
       let audioCtx = null;
 
       function unlockAudioAndNotifications() {
-        // Unlock Web Audio API on user gesture (required by Chrome/mobile browsers)
         try {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           if (AudioCtx) {
@@ -3594,7 +3594,6 @@
           }
         } catch (e) {}
 
-        // Request Chrome / system browser notification permission
         try {
           if ("Notification" in window && Notification.permission === "default") {
             Notification.requestPermission();
@@ -3610,7 +3609,6 @@
           if (audioCtx.state === "suspended") audioCtx.resume();
 
           const now = audioCtx.currentTime;
-          // Pleasant two-tone ascending chime (C5 -> G5)
           const notes = [523.25, 783.99];
           notes.forEach(function (freq, idx) {
             const osc = audioCtx.createOscillator();
@@ -3657,7 +3655,6 @@
         } catch (e) {}
       }
 
-      // Host Online Room
       els.btnCreateOnline.addEventListener("click", function () {
         unlockAudioAndNotifications();
         if (typeof Peer === "undefined") {
@@ -3691,7 +3688,6 @@
             if (!msg) return;
             if (msg.type === "join") {
               const incomingNick = sanitizeName(msg.nickname, "");
-              // Allow existing player to rejoin by matching nickname (case-insensitive)
               const existingIdx = state.players.findIndex(function (p) {
                 return incomingNick && p.name.toLowerCase() === incomingNick.toLowerCase();
               });
@@ -3791,7 +3787,6 @@
         publishState();
       });
 
-      // Join Online Room
       els.btnJoinOnline.addEventListener("click", function () {
         if (typeof Peer === "undefined") {
           setStatus("Could not load PeerJS connection service. Check internet and refresh.");
@@ -3991,7 +3986,6 @@
         state.lang = lang === "ar" ? "ar" : "en";
         applyLanguage();
         renderLocalInputs();
-        // Re-render an active board so direction and word shaping update immediately.
         if (state.started && state.currentChains && state.currentChains.length) render();
       }
       ["lang-en", "local-lang-en"].forEach(function (id) {
