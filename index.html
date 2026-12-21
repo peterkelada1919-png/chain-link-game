@@ -1238,16 +1238,8 @@
             <button type="button" class="category-btn active" id="category-classic" aria-pressed="true"><span>🧩</span><strong>Classic</strong><small>Everyday word chains</small></button>
             <button type="button" class="category-btn" id="category-bible" aria-pressed="false"><span>📖</span><strong>Bible Challenge</strong><small>90 New Testament verses</small></button>
           </div>
-          <div id="bible-set-wrap" style="margin-top:8px;" hidden>
-            <label class="field-label" for="bible-set-select">Verse Set (3 Months)</label>
-            <select id="bible-set-select">
-              <option value="all" selected>Shuffle All 3 Months (90 verses)</option>
-              <option value="0">Month 1 Set (30 verses)</option>
-              <option value="1">Month 2 Set (30 verses)</option>
-              <option value="2">Month 3 Set (30 verses)</option>
-            </select>
-          </div>
         </div>
+        <button type="button" class="start-btn" id="btn-quick-solo" style="margin-top:0;margin-bottom:12px;">▶ Play Solo (1 Player)</button>
         <div class="lobby-tabs">
           <button type="button" class="lobby-tab active" id="tab-host">Host Game</button>
           <button type="button" class="lobby-tab" id="tab-join">Join Game</button>
@@ -1406,7 +1398,7 @@
             </svg>
             <span id="timer-text">30s</span>
           </span>
-          <span class="turn-pill" id="turn-pill">Turn</span>
+          <span class="turn-pill" id="turn-pill">Ready</span>
         </div>
       </div>
 
@@ -1433,7 +1425,7 @@
 
     <!-- Footer -->
     <footer class="footer">
-      <span id="pool-status">Seen: 0 / 32 verses</span>
+      <span id="pool-status">Seen: 0 / 90 verses</span>
       <span>•</span>
       <button type="button" class="link-btn" id="btn-reset-history">Reset Seen History</button>
     </footer>
@@ -1758,6 +1750,8 @@
           roundComplete: "Round complete! Tap New Game.",
           allSolved: "All solved!",
           coopPill: "Co-op",
+          raceLivePill: "Race Live",
+          soloPill: "Solo",
           turnPill: function (n) { return n + "'s Turn"; },
           seenLabel: function (s, total) { return "Seen: " + s + " / " + total + " verses"; },
           resetHistory: "Reset Seen History",
@@ -1769,7 +1763,7 @@
             '<p><strong>Online Race &amp; Pass &amp; Play (Sprint Rules):</strong> Everyone races on the <strong>exact same chain</strong> with other players\' words hidden. Each correct word awards <strong>100 pts × streak multiplier</strong> (up to 3×) and <strong>resets the 30s timer</strong>. Finishing first adds a <strong>+250 pt bonus</strong>.</p>' +
             '<p><strong>Penalties &amp; Privacy:</strong> A <strong>wrong guess</strong> breaks your streak and triggers an escalating lockout (<strong>2s → 4s → 6s → 10s</strong>). A <strong>Hint</strong> reveals the next letter, costs <strong>-30 pts</strong>, breaks your streak, adds a lockout, and counts against you in tie-breakers. Guesses, misses, and hints stay private to you.</p>' +
             '<p><strong>Pass &amp; Play Handoff:</strong> When your 30s timer ends (or you finish your chain), a blurred <strong>Pass the Phone</strong> screen appears so the next player can tap ready before their 30s starts.</p>' +
-            '<p><strong>Solo &amp; Co-op:</strong> Playing alone gives you <strong>3 chances</strong> (hearts). In <strong>Co-op Mode</strong>, everyone works together on two shared chains without turn skips.</p>',
+            '<p><strong>Solo &amp; Co-op:</strong> Playing alone tracks your <strong>session score, accuracy, and streaks</strong> with no turn timer. In <strong>Co-op Mode</strong>, everyone works together on two shared chains without turn skips.</p>',
           newGameArrow: "New Game →",
           viewBoard: "View Completed Board",
           teamVictory: "Team Victory!",
@@ -1839,6 +1833,8 @@
           roundComplete: "انتهت الجولة! اضغط لعبة جديدة.",
           allSolved: "تم حل الكل!",
           coopPill: "تعاون",
+          raceLivePill: "سباق مباشر",
+          soloPill: "فردي",
           turnPill: function (n) { return "دور " + n; },
           seenLabel: function (s, total) { return "شوهدت: " + s + " / " + total + " آية"; },
           resetHistory: "مسح سجل الآيات",
@@ -1973,7 +1969,7 @@
         });
       }
 
-      function storageKeySeen() { return "verseweave_seen_v2_" + state.category + (state.category === "bible" ? "_" + state.bibleSet : ""); }
+      function storageKeySeen() { return "verseweave_seen_v2_" + state.category; }
       function storageKeyRound() { return "verseweave_round_v1_" + state.category; }
       function storageKeySoloBest() { return "verseweave_solo_best_v1_" + state.category; }
 
@@ -2672,7 +2668,11 @@
           els.activePrompt.textContent = word
             ? prevWord + " → " + "_".repeat(word.length) + " (" + word.length + ")"
             : "All solved!";
-          els.turnPill.textContent = state.mode === "coop" ? T().coopPill : T().turnPill(playerName(state.activePlayer));
+          els.turnPill.textContent =
+            state.mode === "coop" ? T().coopPill :
+            isSoloMode() ? T().soloPill :
+            (isSprintMode() && !isLocalPassAndPlay()) ? T().raceLivePill :
+            T().turnPill(playerName(state.activePlayer));
         }
       }
 
@@ -2687,12 +2687,13 @@
       function applyPermissions() {
         const isOnlineGuest = online.connected && !online.isLocal && !online.host;
         if (isSprintMode()) {
-          const myIdx = isLocalPassAndPlay() ? state.activePlayer : online.playerIndex;
-          const lockedUntil = state.cooldownUntil[myIdx] || 0;
+          const rawIdx = isLocalPassAndPlay() ? state.activePlayer : online.playerIndex;
+          const myIdx = (Number.isInteger(rawIdx) && rawIdx >= 0 && rawIdx < state.players.length) ? rawIdx : 0;
+          const lockedUntil = (state.cooldownUntil && Number(state.cooldownUntil[myIdx])) || 0;
           const locked = lockedUntil > Date.now();
           const reason = (state.lockReasons && state.lockReasons[myIdx]) || "";
           const reasonTxt = lockReasonText(reason);
-          const done = (state.finishOrder || []).indexOf(myIdx) !== -1;
+          const done = Array.isArray(state.finishOrder) && state.finishOrder.indexOf(myIdx) !== -1;
           const canAct = !state.roundOver && !locked && !done;
           els.guessInput.disabled = !canAct;
           els.btnGo.disabled = !canAct;
@@ -3354,6 +3355,9 @@
             finishedAt: state.finishedAt,
             lockReasons: state.lockReasons
           },
+          cooldownRemMs: (state.cooldownUntil || []).map(function (until) {
+            return Math.max(0, (until || 0) - Date.now());
+          }),
           feedback: isSprintMode() ? "Race is live! Focus on your own chain." : els.feedbackBar.textContent,
           feedbackClass: isSprintMode() ? "feedback" : els.feedbackBar.className
         };
@@ -3396,6 +3400,22 @@
         const inc = msg.state;
         const prevLang = state.lang;
         Object.keys(inc).forEach(function (k) { state[k] = inc[k]; });
+        // Clock-skew fix: convert host cooldown remaining ms to guest local Date.now()
+        if (Array.isArray(msg.cooldownRemMs)) {
+          const nowLocal = Date.now();
+          state.cooldownUntil = msg.cooldownRemMs.map(function (ms) {
+            return ms > 0 ? nowLocal + ms : 0;
+          });
+        }
+        // Ensure arrays are always sized to players.length so 3+ player races never hit undefined
+        const pLen = state.players.length || 1;
+        ["sprintPoints", "streaks", "strikes", "cooldownUntil", "hintsUsed", "finishedAt"].forEach(function (key) {
+          if (!Array.isArray(state[key])) state[key] = [];
+          while (state[key].length < pLen) state[key].push(0);
+        });
+        if (!Array.isArray(state.lockReasons)) state.lockReasons = [];
+        while (state.lockReasons.length < pLen) state.lockReasons.push("");
+        if (!Array.isArray(state.finishOrder)) state.finishOrder = [];
         if (state.lang !== prevLang) applyLanguage();
         setCategory(state.category || "classic");
         if (state.started) {
@@ -3469,12 +3489,6 @@
         const sub = document.getElementById("lobby-sub");
         if (sub) sub.textContent = label + " · Choose solo, local pass-and-play, or online multiplayer.";
       }
-      const bibleSetSel = document.getElementById("bible-set-select");
-      if (bibleSetSel) {
-        bibleSetSel.addEventListener("change", function () {
-          state.bibleSet = bibleSetSel.value || "all";
-        });
-      }
       document.getElementById("category-classic").addEventListener("click", function () { setCategory("classic"); });
       document.getElementById("category-bible").addEventListener("click", function () { setCategory("bible"); });
       setCategory("classic");
@@ -3512,6 +3526,30 @@
       });
       els.localPlayerCount.addEventListener("change", renderLocalInputs);
       els.btnLeaveLobby.addEventListener("click", resetToLobby);
+
+      // Quick Solo entry from lobby
+      const btnQuickSolo = document.getElementById("btn-quick-solo");
+      if (btnQuickSolo) {
+        btnQuickSolo.addEventListener("click", function () {
+          state.players = [{ index: 0, name: sanitizeName(els.hostNickname.value || els.joinNickname.value, "Player 1") }];
+          state.scores = [0];
+          state.mode = "race";
+          online.isLocal = true;
+          online.connected = false;
+          online.host = true;
+          state.soloSessionTotal = 0;
+          state.soloSessionBest = 0;
+          state.soloSessionRounds = 0;
+          state.soloRoundHistory = [];
+          state.soloTotalMisses = 0;
+          state.soloTotalGuesses = 0;
+          state.soloBestStreakThisSession = 0;
+          state.soloDifficulty = "standard";
+          state.soloDaily = false;
+          els.onlineOverlay.style.display = "none";
+          startNewGame();
+        });
+      }
 
       // Start Local Game
       els.btnStartLocal.addEventListener("click", function () {
@@ -3652,8 +3690,33 @@
           conn.on("data", function (msg) {
             if (!msg) return;
             if (msg.type === "join") {
+              const incomingNick = sanitizeName(msg.nickname, "");
+              // Allow existing player to rejoin by matching nickname (case-insensitive)
+              const existingIdx = state.players.findIndex(function (p) {
+                return incomingNick && p.name.toLowerCase() === incomingNick.toLowerCase();
+              });
+              if (existingIdx !== -1 && (msg.rejoin || state.started)) {
+                online.conns[conn.peer] = { conn: conn, playerIndex: existingIdx };
+                conn.send({
+                  type: "joined",
+                  playerIndex: existingIdx,
+                  roomCode: online.roomCode,
+                  lang: state.lang,
+                  category: state.category,
+                  expectedPlayers: online.expectedPlayers,
+                  players: state.players
+                });
+                if (state.started) {
+                  conn.send(stateSnapshot());
+                } else {
+                  renderWaitingRoom();
+                  broadcast(lobbySnapshot());
+                }
+                setStatus(playerName(existingIdx) + " reconnected!");
+                return;
+              }
               if (state.started) {
-                conn.send({ type: "error", message: "Game has already started." });
+                conn.send({ type: "error", message: "Game already started. Enter your exact nickname to rejoin." });
                 setTimeout(function () { conn.close(); }, 300);
                 return;
               }
@@ -3793,8 +3856,41 @@
 
           conn.on("close", function () {
             online.connected = false;
-            els.onlineOverlay.style.display = "flex";
-            setStatus("Disconnected from host.");
+            if (!state.started) {
+              els.onlineOverlay.style.display = "flex";
+              setStatus("Disconnected from host. Tap Join Room to reconnect.");
+              return;
+            }
+            setFeedback("Connection lost — reconnecting to host...", "error");
+            let attempts = 0;
+            const maxAttempts = 6;
+            const tryReconnect = function () {
+              if (online.connected || !state.started) return;
+              attempts += 1;
+              if (attempts > maxAttempts) {
+                els.onlineOverlay.style.display = "flex";
+                setStatus("Could not reach host. Re-enter code " + online.roomCode + " with your exact nickname to rejoin.");
+                return;
+              }
+              setFeedback("Reconnecting to room " + online.roomCode + " (" + attempts + "/" + maxAttempts + ")...", "hint");
+              try {
+                const rc = online.peer.connect("verseweave-" + online.roomCode, { reliable: true });
+                online.hostConn = rc;
+                rc.on("open", function () {
+                  online.connected = true;
+                  rc.send({ type: "join", nickname: nick, rejoin: true });
+                  setFeedback("Reconnected! Back in the game.", "success");
+                });
+                rc.on("data", conn._onDataHandler || function () {});
+                rc.on("close", function () {
+                  online.connected = false;
+                  setTimeout(tryReconnect, Math.min(4000, 1000 * attempts));
+                });
+              } catch (e) {
+                setTimeout(tryReconnect, Math.min(4000, 1000 * attempts));
+              }
+            };
+            setTimeout(tryReconnect, 1200);
           });
 
           conn.on("error", function () {
@@ -3983,6 +4079,10 @@
           document.documentElement.dir = "rtl";
           ["lang-ar", "local-lang-ar"].forEach(function (x) { var el = document.getElementById(x); if (el) el.classList.add("active"); });
           ["lang-en", "local-lang-en"].forEach(function (x) { var el = document.getElementById(x); if (el) el.classList.remove("active"); });
+        } else if (id === "btn-quick-solo" && !window.__verseWeaveBound) {
+          overlay.style.display = "none";
+          var fb = document.getElementById("feedback-bar");
+          if (fb) fb.textContent = "Solo game started!";
         } else if (id === "btn-start-local" && !window.__verseWeaveBound) {
           var grid = document.getElementById("local-names-grid");
           var inputs = grid ? grid.querySelectorAll("input") : [];
