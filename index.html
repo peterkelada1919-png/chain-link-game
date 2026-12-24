@@ -2697,7 +2697,12 @@
         if (isSprintMode()) {
           const rawIdx = isLocalPassAndPlay() ? state.activePlayer : online.playerIndex;
           const myIdx = (Number.isInteger(rawIdx) && rawIdx >= 0 && rawIdx < state.players.length) ? rawIdx : 0;
-          const lockedUntil = (state.cooldownUntil && Number(state.cooldownUntil[myIdx])) || 0;
+          const rawLockedUntil = (state.cooldownUntil && Number(state.cooldownUntil[myIdx])) || 0;
+          const lockedUntil = rawLockedUntil > Date.now() ? rawLockedUntil : 0;
+          if (!lockedUntil && state.cooldownUntil && state.cooldownUntil[myIdx]) {
+            state.cooldownUntil[myIdx] = 0;
+          }
+          const wasDisabled = els.guessInput.disabled;
           const locked = lockedUntil > Date.now();
           const reason = (state.lockReasons && state.lockReasons[myIdx]) || "";
           const reasonTxt = lockReasonText(reason);
@@ -2719,6 +2724,9 @@
             setFeedback(lockBanner, reason === "hint" ? "hint" : "error");
           } else if (!state.roundOver && (els.feedbackBar.textContent.indexOf("Locked:") === 0 || els.feedbackBar.textContent.indexOf("أنت مقفل") === 0)) {
             setFeedback(state.lang === "ar" ? "السباق جارٍ! ركّز على سلسلتك." : "Race is live! Focus on your own chain.", "");
+          }
+          if (wasDisabled && canAct && document.activeElement !== els.guessInput) {
+            focusInput();
           }
         } else if (!online.connected || online.isLocal) {
           els.guessInput.disabled = state.roundOver;
@@ -3069,7 +3077,12 @@
 
         if (online.connected && !online.host) {
           const g = els.guessInput.value.trim().toUpperCase();
-          if (g) sendToHost({ type: "guess", guess: g });
+          if (!g) return;
+          if (!online.hostConn || !online.hostConn.open) {
+            setFeedback("Connection hiccup — wait a second and tap Go again.", "error");
+            return;
+          }
+          sendToHost({ type: "guess", guess: g });
           els.guessInput.value = "";
           return;
         }
@@ -3411,7 +3424,8 @@
         if (Array.isArray(msg.cooldownRemMs)) {
           const nowLocal = Date.now();
           state.cooldownUntil = msg.cooldownRemMs.map(function (ms) {
-            return ms > 0 ? nowLocal + ms : 0;
+            const clamped = Math.min(15000, Math.max(0, Number(ms) || 0));
+            return clamped > 0 ? nowLocal + clamped : 0;
           });
         }
         const pLen = state.players.length || 1;
@@ -3684,7 +3698,7 @@
         });
 
         online.peer.on("connection", function (conn) {
-          conn.on("data", function (msg) {
+          const handleGuestData = function (msg) {
             if (!msg) return;
             if (msg.type === "join") {
               const incomingNick = sanitizeName(msg.nickname, "");
@@ -3847,7 +3861,8 @@
             if (msg.type === "state") {
               applyGuestState(msg);
             }
-          });
+          };
+          conn.on("data", handleGuestData);
 
           conn.on("close", function () {
             online.connected = false;
@@ -3876,7 +3891,7 @@
                   rc.send({ type: "join", nickname: nick, rejoin: true });
                   setFeedback("Reconnected! Back in the game.", "success");
                 });
-                rc.on("data", conn._onDataHandler || function () {});
+                rc.on("data", handleGuestData);
                 rc.on("close", function () {
                   online.connected = false;
                   setTimeout(tryReconnect, Math.min(4000, 1000 * attempts));
