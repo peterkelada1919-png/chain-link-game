@@ -174,7 +174,7 @@
 
     .btn-small:active:not(:disabled) { transform: translateY(1px) scale(0.97); }
     .btn-small:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-small.primary {
+    #btn-home { color: #a5f3fc; border-color: rgba(34,211,238,.38); white-space: nowrap; }\n    .btn-small.primary {
       color: #7dd3fc;
       border-color: rgba(56, 189, 248, 0.35);
     }
@@ -1385,6 +1385,7 @@
       </div>
 
       <div class="header-actions">
+        <button type="button" class="btn-small" id="btn-home" aria-label="Return to home">⌂ Home</button>
         <button type="button" class="btn-small" id="btn-rules">? Rules</button>
         <button type="button" class="btn-small primary" id="btn-new-game">↻ New Game</button>
       </div>
@@ -2375,8 +2376,24 @@
         state.finishedAt = state.players.map(function () { return 0; });
         state.lockReasons = state.players.map(function () { return ""; });
 
-        state.currentChains = picked.map(function (i) { return getPool()[i].words.slice(); });
-        state.currentRefs = picked.map(function (i) { return getPool()[i].ref; });
+        const activePool = getPool();
+        if (!activePool || !activePool.length) {
+          state.started = false;
+          setFeedback("This collection has no puzzles available. Please choose Classic or refresh the game.", "error");
+          els.onlineOverlay.style.display = "flex";
+          return;
+        }
+        if (!picked || !picked.length || picked.some(function (i) { return !activePool[i]; })) {
+          picked = pickFreshVerses(Math.min(numCols, activePool.length));
+        }
+        if (!picked || !picked.length) {
+          state.started = false;
+          setFeedback("Unable to load a puzzle. Please try again.", "error");
+          els.onlineOverlay.style.display = "flex";
+          return;
+        }
+        state.currentChains = picked.map(function (i) { return activePool[i].words.slice(); });
+        state.currentRefs = picked.map(function (i) { return activePool[i].ref; });
         state.roundNumber += 1;
         saveRound(state.roundNumber);
 
@@ -3508,8 +3525,22 @@
         const sub = document.getElementById("lobby-sub");
         if (sub) sub.textContent = label + " · Choose solo, local pass-and-play, or online multiplayer.";
       }
-      document.getElementById("category-classic").addEventListener("click", function () { setCategory("classic"); });
-      document.getElementById("category-bible").addEventListener("click", function () { setCategory("bible"); });
+      ["classic", "bible"].forEach(function (name) {
+        const categoryButton = document.getElementById("category-" + name);
+        if (categoryButton) {
+          categoryButton.addEventListener("click", function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            setCategory(name);
+          });
+          categoryButton.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              setCategory(name);
+            }
+          });
+        }
+      });
       setCategory("classic");
 
       els.tabHost.addEventListener("click", function () {
@@ -3544,6 +3575,17 @@
       });
       els.localPlayerCount.addEventListener("change", renderLocalInputs);
       els.btnLeaveLobby.addEventListener("click", resetToLobby);
+      const homeButton = document.getElementById("btn-home");
+      if (homeButton) {
+        homeButton.addEventListener("click", function () {
+          stopTimer();
+          document.querySelectorAll(".modal.open").forEach(function (modal) { modal.classList.remove("open"); });
+          if (els.handoffModal) els.handoffModal.classList.remove("open");
+          if (els.winModal) els.winModal.classList.remove("open");
+          resetToLobby();
+          setCategory(state.category);
+        });
+      }
 
       const btnQuickSolo = document.getElementById("btn-quick-solo");
       if (btnQuickSolo) {
@@ -4055,7 +4097,17 @@
         var panelLocal = document.getElementById("panel-local");
         var rulesModal = document.getElementById("rules-modal");
 
-        if (id === "tab-host" && tabHost && tabJoin && panelHost && panelJoin) {
+        if (id === "btn-home") {
+          var mainHome = document.getElementById("btn-home");
+          if (mainHome && !window.__verseWeaveBound) {
+            var overlayHome = document.getElementById("online-overlay");
+            if (overlayHome) overlayHome.style.display = "flex";
+            var waitingHome = document.getElementById("lobby-waiting");
+            var setupHome = document.getElementById("lobby-setup");
+            if (waitingHome) waitingHome.hidden = true;
+            if (setupHome) setupHome.hidden = false;
+          }
+        } else if (id === "tab-host" && tabHost && tabJoin && panelHost && panelJoin) {
           tabHost.classList.add("active");
           tabJoin.classList.remove("active");
           panelHost.hidden = false;
