@@ -174,7 +174,8 @@
 
     .btn-small:active:not(:disabled) { transform: translateY(1px) scale(0.97); }
     .btn-small:disabled { opacity: 0.45; cursor: not-allowed; }
-    #btn-home { color: #a5f3fc; border-color: rgba(34,211,238,.38); white-space: nowrap; }\n    .btn-small.primary {
+    #btn-home { color: #a5f3fc; border-color: rgba(34,211,238,.38); white-space: nowrap; }
+    .btn-small.primary {
       color: #7dd3fc;
       border-color: rgba(56, 189, 248, 0.35);
     }
@@ -1229,6 +1230,9 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .online-overlay{position:relative;inset:auto;flex:0 0 auto;min-height:100dvh;overflow:visible;overscroll-behavior:auto}
+    .online-overlay:not([style*="display: none"]) ~ .app{display:none}
+    .word-row{scroll-margin:80px 0 190px}
   </style>
   <script>
     (function () {
@@ -1259,7 +1263,7 @@
           <div class="field-label">CHOOSE YOUR PUZZLE COLLECTION</div>
           <div class="category-options">
             <button type="button" class="category-btn active" id="category-classic" aria-pressed="true"><span>🧩</span><strong>Classic</strong><small>Everyday word chains</small></button>
-            <button type="button" class="category-btn" id="category-bible" aria-pressed="false"><span>📖</span><strong>Bible Challenge</strong><small>90 New Testament verses</small></button>
+            <button type="button" class="category-btn" id="category-bible" aria-pressed="false"><span>📖</span><strong>Bible Challenge</strong><small>New Testament verses</small></button>
           </div>
         </div>
         <button type="button" class="start-btn" id="btn-quick-solo" style="margin-top:0;margin-bottom:12px;">▶ Play Solo (1 Player)</button>
@@ -1482,7 +1486,7 @@
     <div class="modal-card center">
       <div class="win-emoji" id="win-emoji">🏆</div>
       <h2 class="modal-title" id="win-title">Winner!</h2>
-      <p class="win-sub" id="win-subtitle">Completed all 7 words first!</p>
+      <p class="win-sub" id="win-subtitle">Completed the puzzle first!</p>
       <button type="button" class="modal-btn" id="btn-win-next">New Game →</button>
       <button type="button" class="modal-btn secondary" id="btn-win-close">View Completed Board</button>
     </div>
@@ -1508,7 +1512,7 @@
     (function initVerseWeave() {
       function run() {
       // =====================================================================
-      // 1. 32 NEW TESTAMENT (NKJV) 7-WORD VERSE PHRASES & COLOR PALETTE
+      // 1. 90 NEW TESTAMENT (NKJV) VERSE PHRASES & COLOR PALETTE
       // =====================================================================
       const CHAIN_POOL = [
         { ref: "Matthew 5:3", words: ["BLESSED", "ARE", "THE", "POOR", "IN", "SPIRIT", "THEIRS"] },
@@ -1603,33 +1607,129 @@
         { ref: "1 John 4:19", words: ["WE", "LOVE", "HIM", "BECAUSE", "HE", "FIRST", "LOVED"] }
       ];
 
-      // Original, general-purpose word chains written for VerseWeave Classic.
-      const CLASSIC_POOL = [
-        { ref: "Morning Momentum", words: ["WAKE", "UP", "TAKE", "A", "BREATH", "AND", "BEGIN"] },
-        { ref: "Little Discoveries", words: ["SMALL", "STEPS", "CAN", "LEAD", "TO", "BIG", "THINGS"] },
-        { ref: "Creative Sparks", words: ["IDEAS", "GROW", "WHEN", "CURIOUS", "MINDS", "KEEP", "EXPLORING"] },
-        { ref: "Good Company", words: ["FRIENDS", "MAKE", "ORDINARY", "DAYS", "FEEL", "MORE", "SPECIAL"] },
-        { ref: "Fresh Start", words: ["EVERY", "NEW", "DAY", "BRINGS", "ANOTHER", "CHANCE", "FORWARD"] },
-        { ref: "The Great Outdoors", words: ["FOLLOW", "THE", "TRAIL", "AND", "NOTICE", "WHAT", "CHANGES"] },
-        { ref: "Bright Ideas", words: ["ASK", "GOOD", "QUESTIONS", "FIND", "SURPRISING", "NEW", "ANSWERS"] },
-        { ref: "Kitchen Magic", words: ["MIX", "FRESH", "FLAVORS", "SHARE", "A", "WARM", "MEAL"] },
-        { ref: "Keep Learning", words: ["READ", "PRACTICE", "MAKE", "MISTAKES", "THEN", "TRY", "AGAIN"] },
-        { ref: "Team Spirit", words: ["WORK", "TOGETHER", "SHARE", "THE", "EFFORT", "CELEBRATE", "SUCCESS"] },
-        { ref: "Weekend Plans", words: ["PICK", "A", "PLACE", "PACK", "YOUR", "BAG", "GO"] },
-        { ref: "Quiet Moments", words: ["SLOW", "DOWN", "NOTICE", "THE", "CALM", "AROUND", "YOU"] },
-        { ref: "A Better Habit", words: ["START", "WITH", "ONE", "GOOD", "CHOICE", "EACH", "DAY"] },
-        { ref: "City Lights", words: ["STREETS", "GLOW", "AS", "THE", "EVENING", "MOVES", "ON"] },
-        { ref: "Make It Happen", words: ["PLAN", "YOUR", "WORK", "THEN", "TAKE", "THE", "FIRST"] },
-        { ref: "Kindness Counts", words: ["KIND", "WORDS", "CAN", "BRIGHTEN", "SOMEONES", "WHOLE", "DAY"] },
-        { ref: "Ocean Air", words: ["WAVES", "ROLL", "IN", "WHILE", "SEABIRDS", "CIRCLE", "ABOVE"] },
-        { ref: "Stay Curious", words: ["LOOK", "CLOSER", "THINK", "DEEPLY", "DISCOVER", "SOMETHING", "NEW"] },
-        { ref: "The Long Road", words: ["PATIENCE", "BUILDS", "PROGRESS", "ONE", "MILE", "AT", "A"] },
-        { ref: "Simple Joys", words: ["SUNSHINE", "MUSIC", "LAUGHTER", "MAKE", "A", "HAPPY", "MOMENT"] },
-        { ref: "Game Night", words: ["GATHER", "YOUR", "FRIENDS", "DEAL", "THE", "CARDS", "START"] },
-        { ref: "Mountain View", words: ["CLIMB", "HIGHER", "BREATHE", "DEEPER", "ENJOY", "THE", "VIEW"] },
-        { ref: "Digital Balance", words: ["PUT", "SCREENS", "ASIDE", "AND", "BE", "HERE", "NOW"] },
-        { ref: "Finish Strong", words: ["GIVE", "YOUR", "BEST", "KEEP", "GOING", "UNTIL", "DONE"] }
-      ];
+      // Full New King James Version text, one verse per line: Reference | verse
+      const NKJV_FULL = `
+Matthew 5:3 | Blessed are the poor in spirit, for theirs is the kingdom of heaven.
+Matthew 5:4 | Blessed are those who mourn, for they shall be comforted.
+Matthew 5:5 | Blessed are the meek, for they shall inherit the earth.
+Matthew 5:8 | Blessed are the pure in heart, for they shall see God.
+Matthew 5:9 | Blessed are the peacemakers, for they shall be called sons of God.
+Matthew 5:16 | Let your light so shine before men, that they may see your good works and glorify your Father in heaven.
+Matthew 6:21 | For where your treasure is, there your heart will be also.
+Matthew 6:33 | But seek first the kingdom of God and His righteousness, and all these things shall be added to you.
+Matthew 6:34 | Therefore do not worry about tomorrow, for tomorrow will worry about its own things. Sufficient for the day is its own trouble.
+Matthew 7:7 | Ask, and it will be given to you; seek, and you will find; knock, and it will be opened to you.
+Matthew 7:12 | Therefore, whatever you want men to do to you, do also to them, for this is the Law and the Prophets.
+Matthew 11:29 | Take My yoke upon you and learn from Me, for I am gentle and lowly in heart, and you will find rest for your souls.
+Matthew 16:26 | For what profit is it to a man if he gains the whole world, and loses his own soul? Or what will a man give in exchange for his soul?
+Matthew 19:26 | But Jesus looked at them and said to them, “With men this is impossible, but with God all things are possible.”
+Matthew 22:37 | Jesus said to him, “‘You shall love the Lord your God with all your heart, with all your soul, and with all your mind.’
+Matthew 22:39 | And the second is like it: ‘You shall love your neighbor as yourself.’
+Matthew 28:19 | Go therefore and make disciples of all the nations, baptizing them in the name of the Father and of the Son and of the Holy Spirit,
+Mark 9:23 | Jesus said to him, “If you can believe, all things are possible to him who believes.”
+Mark 10:27 | But Jesus looked at them and said, “With men it is impossible, but not with God; for with God all things are possible.”
+Mark 11:24 | Therefore I say to you, whatever things you ask when you pray, believe that you receive them, and you will have them.
+Mark 12:30 | And you shall love the Lord your God with all your heart, with all your soul, with all your mind, and with all your strength.’ This is the first commandment.
+Luke 6:31 | And just as you want men to do to you, you also do to them likewise.
+Luke 6:38 | Give, and it will be given to you: good measure, pressed down, shaken together, and running over will be put into your bosom. For with the same measure that you use, it will be measured back to you.”
+Luke 9:23 | Then He said to them all, “If anyone desires to come after Me, let him deny himself, and take up his cross daily, and follow Me.
+Luke 10:27 | So he answered and said, “‘You shall love the Lord your God with all your heart, with all your soul, with all your strength, and with all your mind,’ and ‘your neighbor as yourself.’”
+Luke 11:9 | So I say to you, ask, and it will be given to you; seek, and you will find; knock, and it will be opened to you.
+Luke 12:34 | For where your treasure is, there your heart will be also.
+Luke 18:27 | But He said, “The things which are impossible with men are possible with God.”
+John 1:4 | In Him was life, and the life was the light of men.
+John 1:5 | And the light shines in the darkness, and the darkness did not comprehend it.
+John 1:12 | But as many as received Him, to them He gave the right to become children of God, to those who believe in His name:
+John 3:17 | For God did not send His Son into the world to condemn the world, but that the world through Him might be saved.
+John 4:24 | God is Spirit, and those who worship Him must worship in spirit and truth.
+John 6:35 | And Jesus said to them, “I am the bread of life. He who comes to Me shall never hunger, and he who believes in Me shall never thirst.
+John 8:12 | Then Jesus spoke to them again, saying, “I am the light of the world. He who follows Me shall not walk in darkness, but have the light of life.”
+John 10:10 | The thief does not come except to steal, and to kill, and to destroy. I have come that they may have life, and that they may have it more abundantly.
+John 10:27 | My sheep hear My voice, and I know them, and they follow Me.
+John 13:34 | A new commandment I give to you, that you love one another; as I have loved you, that you also love one another.
+John 13:35 | By this all will know that you are My disciples, if you have love for one another.
+John 14:1 | Let not your heart be troubled; you believe in God, believe also in Me.
+John 14:27 | Peace I leave with you, My peace I give to you; not as the world gives do I give to you. Let not your heart be troubled, neither let it be afraid.
+John 15:4 | Abide in Me, and I in you. As the branch cannot bear fruit of itself, unless it abides in the vine, neither can you, unless you abide in Me.
+John 15:12 | This is My commandment, that you love one another as I have loved you.
+John 15:13 | Greater love has no one than this, than to lay down one’s life for his friends.
+John 16:33 | These things I have spoken to you, that in Me you may have peace. In the world you will have tribulation; but be of good cheer, I have overcome the world.
+Acts 1:8 | But you shall receive power when the Holy Spirit has come upon you; and you shall be witnesses to Me in Jerusalem, and in all Judea and Samaria, and to the end of the earth.
+Acts 4:12 | Nor is there salvation in any other, for there is no other name under heaven given among men by which we must be saved.
+Acts 16:31 | So they said, “Believe on the Lord Jesus Christ, and you will be saved, you and your household.”
+Romans 1:16 | For I am not ashamed of the gospel of Christ, for it is the power of God to salvation for everyone who believes, for the Jew first and also for the Greek.
+Romans 3:23 | for all have sinned and fall short of the glory of God,
+Romans 5:1 | Therefore, having been justified by faith, we have peace with God through our Lord Jesus Christ,
+Romans 5:8 | But God demonstrates His own love toward us, in that while we were still sinners, Christ died for us.
+Romans 6:23 | For the wages of sin is death, but the gift of God is eternal life in Christ Jesus our Lord.
+Romans 8:1 | There is therefore now no condemnation to those who are in Christ Jesus, who do not walk according to the flesh, but according to the Spirit.
+Romans 8:38 | For I am persuaded that neither death nor life, nor angels nor principalities nor powers, nor things present nor things to come,
+Romans 12:2 | And do not be conformed to this world, but be transformed by the renewing of your mind, that you may prove what is that good and acceptable and perfect will of God.
+Romans 12:9 | Let love be without hypocrisy. Abhor what is evil. Cling to what is good.
+Romans 12:21 | Do not be overcome by evil, but overcome evil with good.
+Romans 15:13 | Now may the God of hope fill you with all joy and peace in believing, that you may abound in hope by the power of the Holy Spirit.
+1 Corinthians 10:13 | No temptation has overtaken you except such as is common to man; but God is faithful, who will not allow you to be tempted beyond what you are able, but with the temptation will also make the way of escape, that you may be able to bear it.
+1 Corinthians 10:31 | Therefore, whether you eat or drink, or whatever you do, do all to the glory of God.
+1 Corinthians 13:8 | Love never fails. But whether there are prophecies, they will fail; whether there are tongues, they will cease; whether there is knowledge, it will vanish away.
+1 Corinthians 16:13 | Watch, stand fast in the faith, be brave, be strong.
+2 Corinthians 4:18 | while we do not look at the things which are seen, but at the things which are not seen. For the things which are seen are temporary, but the things which are not seen are eternal.
+2 Corinthians 5:17 | Therefore, if anyone is in Christ, he is a new creation; old things have passed away; behold, all things have become new.
+2 Corinthians 9:7 | So let each one give as he purposes in his heart, not grudgingly or of necessity; for God loves a cheerful giver.
+2 Corinthians 12:9 | And He said to me, “My grace is sufficient for you, for My strength is made perfect in weakness.” Therefore most gladly I will rather boast in my infirmities, that the power of Christ may rest upon me.
+Galatians 2:20 | I have been crucified with Christ; it is no longer I who live, but Christ lives in me; and the life which I now live in the flesh I live by faith in the Son of God, who loved me and gave Himself for me.
+Galatians 5:1 | Stand fast therefore in the liberty by which Christ has made us free, and do not be entangled again with a yoke of bondage.
+Galatians 6:9 | And let us not grow weary while doing good, for in due season we shall reap if we do not lose heart.
+Ephesians 2:10 | For we are His workmanship, created in Christ Jesus for good works, which God prepared beforehand that we should walk in them.
+Ephesians 3:20 | Now to Him who is able to do exceedingly abundantly above all that we ask or think, according to the power that works in us,
+Ephesians 4:2 | with all lowliness and gentleness, with longsuffering, bearing with one another in love,
+Ephesians 5:1 | Therefore be imitators of God as dear children.
+Ephesians 6:10 | Finally, my brethren, be strong in the Lord and in the power of His might.
+Ephesians 6:11 | Put on the whole armor of God, that you may be able to stand against the wiles of the devil.
+Philippians 1:6 | being confident of this very thing, that He who has begun a good work in you will complete it until the day of Jesus Christ;
+Philippians 2:3 | Let nothing be done through selfish ambition or conceit, but in lowliness of mind let each esteem others better than himself.
+Philippians 4:7 | and the peace of God, which surpasses all understanding, will guard your hearts and minds through Christ Jesus.
+Philippians 4:8 | Finally, brethren, whatever things are true, whatever things are noble, whatever things are just, whatever things are pure, whatever things are lovely, whatever things are of good report, if there is any virtue and if there is anything praiseworthy—meditate on these things.
+Philippians 4:19 | And my God shall supply all your need according to His riches in glory by Christ Jesus.
+Colossians 3:2 | Set your mind on things above, not on things on the earth.
+Colossians 3:14 | But above all these things put on love, which is the bond of perfection.
+1 Thessalonians 5:18 | in everything give thanks; for this is the will of God in Christ Jesus for you.
+2 Timothy 1:12 | For this reason I also suffer these things; nevertheless I am not ashamed, for I know whom I have believed and am persuaded that He is able to keep what I have committed to Him until that Day.
+Hebrews 4:16 | Let us therefore come boldly to the throne of grace, that we may obtain mercy and find grace to help in time of need.
+Hebrews 10:24 | And let us consider one another in order to stir up love and good works,
+Hebrews 12:1 | Therefore we also, since we are surrounded by so great a cloud of witnesses, let us lay aside every weight, and the sin which so easily ensnares us, and let us run with endurance the race that is set before us,
+James 1:17 | Every good gift and every perfect gift is from above, and comes down from the Father of lights, with whom there is no variation or shadow of turning.
+1 John 4:19 | We love Him because He first loved us.
+`;
+      NKJV_FULL.trim().split("\n").forEach(function (line) {
+        const p = line.split(" | ");
+        CHAIN_POOL.find(function (e) { return e.ref === p[0]; }).text = p[1];
+      });
+
+      const CLASSIC_POOL = `
+Morning Momentum|Wake up, take a breath, and begin.
+Little Discoveries|Small steps can lead to big things.
+Creative Sparks|Ideas grow when curious minds keep exploring.
+Good Company|Good friends make ordinary days feel special.
+Fresh Start|Every new day brings another chance.
+The Great Outdoors|Follow the trail and notice what changes along the way.
+Bright Ideas|Ask good questions and you may find surprising answers.
+Kitchen Magic|Mix fresh flavors and share a warm meal.
+Keep Learning|Read, practice, make mistakes, then try again.
+Team Spirit|Work together, share the effort, and celebrate every success.
+Weekend Plans|Pick a place, pack your bag, and go.
+Quiet Moments|Slow down and notice the calm around you.
+A Better Habit|Start with one good choice each day.
+City Lights|The streets begin to glow as evening moves in.
+Make It Happen|Plan your work, then work your plan.
+Kindness Counts|Kind words can brighten a whole day.
+Ocean Air|Waves roll in while seabirds circle above.
+Stay Curious|Look closer and think deeply.
+The Long Road|Patience builds progress one mile at a time.
+Simple Joys|Sunshine, music, and laughter make a happy moment.
+Game Night|Gather your friends and deal the cards.
+Mountain View|Climb higher, breathe deeper, and enjoy the view.
+Digital Balance|Put the screens aside and be here now.
+Finish Strong|Give your best and keep going until the job is done.`.trim().split("\n").map(function (l) { const p = l.split("|"); return { ref: p[0], text: p[1] }; });
 
       const PALETTE = [
         { color: "#38bdf8", bg: "rgba(56,189,248,0.14)", border: "rgba(56,189,248,0.34)", glow: "rgba(56,189,248,0.28)" },
@@ -1781,8 +1881,8 @@
           rulesTitle: "How to Play",
           rulesOk: "Let's Play!",
           rulesHtml:
-            '<p>Each column is a <strong>7-word phrase</strong> with its title/reference in gold at the top (choose <strong>Classic</strong> everyday chains or <strong>Bible Challenge</strong> New Testament verses). Words <strong>1 (top)</strong> and <strong>7 (bottom)</strong> are shown as anchors.</p>' +
-            '<div class="example-box"><div class="example-ref">John 3:16 (NKJV)</div><div>FOR → <strong>GOD → SO → LOVED → THE → WORLD</strong> → THAT</div></div>' +
+            '<p>Each column is a <strong>verse or sentence of any length</strong> with its title/reference in gold at the top (choose <strong>Classic</strong> everyday chains or <strong>Bible Challenge</strong> New Testament verses). The <strong>first</strong> and <strong>last</strong> words are shown as anchors.</p>' +
+            '<div class="example-box"><div class="example-ref">Matthew 5:8 (NKJV)</div><div><strong>Blessed</strong> … <strong>God.</strong></div></div>' +
             '<p><strong>Online Race &amp; Pass &amp; Play (Sprint Rules):</strong> Everyone races on the <strong>exact same chain</strong> with other players\' words hidden. Each correct word awards <strong>100 pts × streak multiplier</strong> (up to 3×) and <strong>resets the 30s timer</strong>. Finishing first adds a <strong>+250 pt bonus</strong>.</p>' +
             '<p><strong>Penalties &amp; Privacy:</strong> A <strong>wrong guess</strong> breaks your streak and triggers an escalating lockout (<strong>2s → 4s → 6s → 10s</strong>). A <strong>Hint</strong> reveals the next letter, costs <strong>-30 pts</strong>, breaks your streak, adds a lockout, and counts against you in tie-breakers. Guesses, misses, and hints stay private to you.</p>' +
             '<p><strong>Pass &amp; Play Handoff:</strong> When your 30s timer ends (or you finish your chain), a blurred <strong>Pass the Phone</strong> screen appears so the next player can tap ready before their 30s starts.</p>' +
@@ -1864,7 +1964,7 @@
           rulesTitle: "كيف تلعب",
           rulesOk: "هيا نلعب!",
           rulesHtml:
-            '<p>كل عمود هو عبارة من <strong>٧ كلمات</strong> مع عنوانها/شاهدها باللون الذهبي في الأعلى (اختر <strong>كلاسيك</strong> أو <strong>تحدي الكتاب المقدس</strong>). الكلمة <strong>الأولى</strong> و<strong>الأخيرة</strong> ظاهرتان كمرجع.</p>' +
+            '<p>كل عمود هو عبارة من <strong>عدة كلمات</strong> مع عنوانها/شاهدها باللون الذهبي في الأعلى (اختر <strong>كلاسيك</strong> أو <strong>تحدي الكتاب المقدس</strong>). الكلمة <strong>الأولى</strong> و<strong>الأخيرة</strong> ظاهرتان كمرجع.</p>' +
             '<div class="example-box"><div class="example-ref">يوحنا ٣:١٦</div><div>لانه ← <strong>هكذا ← احب ← الله ← العالم ← حتى</strong> ← بذل</div></div>' +
             '<p><strong>السباق الأونلاين واللعب على جهاز واحد:</strong> يتنافس الجميع على <strong>نفس السلسلة</strong> مع إخفاء كلمات الآخرين. كل كلمة صحيحة تمنح <strong>١٠٠ نقطة × مضاعف السلسلة</strong> (حتى ٣×) و<strong>تعيد مؤقت الـ ٣٠ ثانية</strong>. أول من ينتهي يحصل على <strong>+٢٥٠ نقطة إضافية</strong>.</p>' +
             '<p><strong>العقوبات والخصوصية:</strong> <strong>الإجابة الخاطئة</strong> تكسر سلسلتك وتقفل اللعب تصاعدياً (<strong>٢ث ← ٤ث ← ٦ث ← ١٠ث</strong>). استخدام <strong>تلميح</strong> يكشف الحرف التالي، يخصم <strong>٣٠ نقطة</strong>، يكسر السلسلة، ويطبق القفل ويُحسب ضدك عند التعادل. تظل إجاباتك وتلميحاتك خاصة بك فقط.</p>' +
@@ -2089,6 +2189,9 @@
         btnHandoffReady: document.getElementById("btn-handoff-ready"),
         confettiCanvas: document.getElementById("confetti-canvas")
       };
+
+      new MutationObserver(function () { window.scrollTo(0, 0); })
+        .observe(els.onlineOverlay, { attributes: true, attributeFilter: ["style"] });
 
       // =====================================================================
       // 3. GAME STATE & ONLINE STATE
@@ -2392,8 +2495,12 @@
           els.onlineOverlay.style.display = "flex";
           return;
         }
-        state.currentChains = picked.map(function (i) { return activePool[i].words.slice(); });
-        state.currentRefs = picked.map(function (i) { return activePool[i].ref; });
+        state.currentChains = picked.map(function (i) {
+          const e = activePool[i];
+          if (!e.text) return e.words.slice();
+          return e.text.split(/[\s—]+/).map(function (t) { return t.replace(/[^A-Za-z]/g, "").toUpperCase(); }).filter(Boolean);
+        });
+        state.currentRefs = picked.map(function (i) { return activePool[i].ref + (state.category === "bible" && state.lang !== "ar" && !activePool[i].text ? " (excerpt)" : ""); });
         state.roundNumber += 1;
         saveRound(state.roundNumber);
 
@@ -2670,6 +2777,13 @@
           colEl.appendChild(listEl);
           els.board.appendChild(colEl);
         });
+
+        const tgt = els.board.querySelector(".active-target");
+        const key = tgt ? state.roundNumber + tgt.parentNode.id + ":" + Array.prototype.indexOf.call(tgt.parentNode.children, tgt) : "";
+        if (tgt && key !== online.lastTargetKey) {
+          online.lastTargetKey = key;
+          tgt.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }
 
         online.animatedRoundKey = state.roundNumber + ":" + state.mode + ":" + numCols;
         if (isLocalPassAndPlay()) {
