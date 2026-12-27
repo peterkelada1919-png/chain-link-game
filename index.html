@@ -3778,7 +3778,8 @@
                 publishState();
               }
             }
-          });
+          };
+          conn.on("data", handleGuestData);
 
           conn.on("close", function () {
             const entry = online.conns[conn.peer];
@@ -3861,8 +3862,7 @@
             if (msg.type === "state") {
               applyGuestState(msg);
             }
-          };
-          conn.on("data", handleGuestData);
+          });
 
           conn.on("close", function () {
             online.connected = false;
